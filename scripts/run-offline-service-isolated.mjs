@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import console from 'node:console'
 import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises'
@@ -65,7 +66,7 @@ try {
     `${error.stdout || ''}\n${error.stderr || error.message}`,
   )
   throw new Error(`Isolated offline QA failed; see ${output}`, {
-    cause: new Error(`exit ${error.status ?? 'unknown'}`),
+    cause: error,
   })
 } finally {
   let cleaned = false

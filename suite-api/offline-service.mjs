@@ -38,6 +38,33 @@ export function offlinePath(pathname) {
 export function buildOfflineService(source) {
   const service = source.service
   validateServiceRecord({ id: source.scope.serviceId, venue: '', service })
+  const cited = new Set(
+    service.items
+      .filter((item) => item.kind === 'SERMON')
+      .flatMap((item) =>
+        [
+          ...item.sermon.body.matchAll(
+            /\[\[(?:biblia|bible):([^\]\n]{1,200})\]\]/gi,
+          ),
+        ].map((match) => match[1].trim().toLocaleLowerCase('es')),
+      ),
+  )
+  const attached = new Set(
+    [
+      ...service.items
+        .filter((item) => item.kind === 'SCRIPTURE')
+        .map((item) => item.scripture.reference),
+      ...source.readings.map((reading) => reading.reference),
+    ].map((reference) => reference.trim().toLocaleLowerCase('es')),
+  )
+  if ([...cited].some((reference) => !attached.has(reference)))
+    throw Object.assign(
+      new Error(
+        'Adjuntá las lecturas citadas con [[biblia:Referencia]] antes de preparar el paquete.',
+      ),
+      { status: 400 },
+    )
+
   if (!service.items.length || service.items.length > 500)
     throw Object.assign(
       new Error('El culto debe tener entre 1 y 500 elementos'),
@@ -69,6 +96,8 @@ export function buildOfflineService(source) {
   const manifest = {
     version: 1,
     scope: source.scope,
+    churchName: source.churchName || source.scope.churchId,
+    annexName: source.annexName || source.scope.annexId,
     serviceRevision: source.serviceRevision,
     assignmentRevision: source.assignmentRevision,
     annexRevision: source.annexRevision,

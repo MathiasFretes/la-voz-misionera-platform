@@ -30,6 +30,8 @@ done
 for regression in planning worship-exchange editor-transactions editor-revisions editor-draft-lifecycle; do
   compose exec -T postgres psql -U lvm_owner -d lvm_worship -v ON_ERROR_STOP=1 < "suite-api/test/$regression.sql" >/dev/null
 done
+compose exec -T postgres psql -U lvm_owner -d lvm_worship -v ON_ERROR_STOP=1 < suite-api/schema/013_offline_service_annexes.down.sql >/dev/null
+compose exec -T postgres psql -U lvm_owner -d lvm_worship -v ON_ERROR_STOP=1 < suite-api/schema/013_offline_service_annexes.sql >/dev/null
 { printf "ALTER ROLE lvm_api PASSWORD '%s';\n" "$(cat "$LVM_QA_SECRET_DIR/api_password")"; printf "ALTER ROLE lvm_rest PASSWORD '%s';\n" "$(cat "$LVM_QA_SECRET_DIR/rest_password")"; } | compose exec -T postgres psql -U lvm_owner -d lvm_worship -v ON_ERROR_STOP=1 >/dev/null
 compose build api-off
 compose up -d --wait rest api-off api-disabled api-on

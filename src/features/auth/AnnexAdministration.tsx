@@ -43,7 +43,6 @@ export function AnnexAdministration({ churchId }: { churchId: string }) {
   }, [churchId, version])
   useEffect(() => {
     let active = true
-    setMembers([])
     if (selected)
       churchRpc<Member[]>('list_annex_memberships', {
         p_church_id: churchId,

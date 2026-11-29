@@ -21,7 +21,7 @@ const scope = {
 }
 const source = () => ({
   scope,
-  service: structuredClone(service),
+  service: JSON.parse(JSON.stringify(service)),
   serviceRevision: 3,
   assignmentRevision: 1,
   annexRevision: 1,
@@ -93,4 +93,22 @@ test('route requires an explicit church, annex, service and optional content has
   })
   assert.equal(offlinePath('/api/churches/no-annex/services/x/offline'), null)
   assert.equal(offlinePath(`${path}/bad`), null)
+})
+
+test('a cited chapter must be attached before the package is offered', () => {
+  const input = source()
+  const outline = input.service.items.find((item) => item.kind === 'SERMON')
+  outline.sermon.body += ' [[biblia:Capítulo QA completo]]'
+  assert.throws(() => buildOfflineService(input), { status: 400 })
+  input.readings.push({
+    reference: 'Capítulo QA completo',
+    version: 'Original',
+    text: 'Capítulo original íntegro.',
+    source: 'LVM QA',
+  })
+  assert.ok(
+    buildOfflineService(input).manifest.resources.some(
+      (resource) => resource.kind === 'READING',
+    ),
+  )
 })

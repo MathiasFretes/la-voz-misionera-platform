@@ -157,7 +157,11 @@ export function ServiceOfflineSettings({
           <h4>Capítulos citados y lecturas complementarias</h4>
           <p>
             Adjuntá el texto completo autorizado que debe estar disponible con
-            el bosquejo. No se descarga material de terceros automáticamente.
+            el bosquejo. En el bosquejo, usá [[biblia:Referencia]] para marcar
+            una lectura obligatoria (por ejemplo, [[biblia:Juan 3]]). Su
+            referencia debe coincidir con la lectura adjunta; se impedirá una
+            descarga incompleta. No se descarga material de terceros
+            automáticamente.
           </p>
           {readings.map((reading, index) => (
             <fieldset key={index} disabled={busy}>

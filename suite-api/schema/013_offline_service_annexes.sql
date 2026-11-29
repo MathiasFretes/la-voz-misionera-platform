@@ -118,6 +118,7 @@ BEGIN
  IF NOT FOUND THEN RAISE EXCEPTION 'Culto no disponible' USING ERRCODE='PT404'; END IF;
  RETURN jsonb_build_object('scope',jsonb_build_object('userId',public.current_uid(),'churchId',p_church_id,'annexId',p_annex_id,'serviceId',p_service_id),
   'serviceRevision',plan.revision,'assignmentRevision',binding.revision,'annexRevision',annex.revision,
+  'churchName',(SELECT name FROM private.churches WHERE id=p_church_id),'annexName',annex.name,
   'rights',jsonb_build_object('kind',binding.rights,'credit',binding.credit),'service',plan.record->'service','readings',binding.readings);
 END $$;
 CREATE OR REPLACE FUNCTION public.list_service_plans(p_church_id uuid) RETURNS SETOF jsonb

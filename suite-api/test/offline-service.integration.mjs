@@ -201,6 +201,22 @@ try {
     )
   }
   checks.push('Explicit annex assignment and authorized institutional content')
+  const rollback = await readFile(
+    new URL('../schema/013_offline_service_annexes.down.sql', import.meta.url),
+    'utf8',
+  )
+  const rollbackConnection = await pool.connect()
+  try {
+    await assert.rejects(
+      rollbackConnection.query(rollback),
+      (error) => error.code === '55000',
+    )
+    await rollbackConnection.query('ROLLBACK')
+  } finally {
+    rollbackConnection.release()
+  }
+  checks.push('Rollback refuses to erase annex assignments already in use')
+
   const path = (annex, id) =>
     `churches/${church}/annexes/${annex}/services/${id}/offline`
   const manifest = ok(await request(path(annexA, serviceA), a))
