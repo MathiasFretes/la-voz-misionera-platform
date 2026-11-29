@@ -7,6 +7,7 @@ import { ItemEditor } from '../features/services/ItemEditor'
 import { useServices } from '../features/services/useServices'
 import { usePlanning } from '../features/services/PlanningContext'
 import { useSuiteUser } from '../features/auth/SuiteAuth'
+import { ServiceOfflineSettings } from '../features/services/ServiceOfflineSettings'
 import { WorshipReview } from '../features/services/WorshipReview'
 import { ServiceSyncStatus } from '../features/services/ServiceSyncStatus'
 import {
@@ -191,6 +192,13 @@ export function ServiceEditorPage() {
 
   return (
     <>
+      {user && planning?.selected && planning.selected !== 'legacy' && (
+        <ServiceOfflineSettings
+          key={`${user.id}:${planning.selected}:${record.id}`}
+          churchId={planning.selected}
+          serviceId={record.id}
+        />
+      )}
       <ServiceSyncStatus
         status={persistence}
         retry={retry}

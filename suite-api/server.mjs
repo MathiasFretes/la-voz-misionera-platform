@@ -5,6 +5,7 @@ import { validateSiteDocument } from './site-content.mjs'
 import { planningPath, planningCommand } from './planning.mjs'
 import { worshipPath, worshipCommand } from './worship-exchange.mjs'
 import { nativeToken, nativeAuthAction } from './native-session.mjs'
+import { offlinePath, buildOfflineService } from './offline-service.mjs'
 import {
   passwordHash,
   passwordMatches,
@@ -57,6 +58,12 @@ const functions = new Set([
   'list_church_memberships',
   'save_church_membership',
   'list_suite_accounts',
+  'list_annexes',
+  'save_annex',
+  'list_annex_memberships',
+  'save_annex_membership',
+  'get_service_offline_settings',
+  'save_service_offline_settings',
 ])
 
 function reply(res, status, body, headers = {}) {
@@ -171,6 +178,37 @@ const server = createServer(async (req, res) => {
       throw fail(403, 'Invalid request origin')
     if (write && !req.headers['content-type']?.startsWith('application/json'))
       throw fail(415, 'JSON required')
+    const offline = offlinePath(url.pathname)
+    if (offline) {
+      if (req.method !== 'GET') throw fail(405, 'Method not allowed')
+      const user = await currentUser(req)
+      if (!user) throw fail(401, 'Ingresá para descargar el culto')
+      if (req.headers['x-lvm-account'] !== user.id)
+        throw fail(403, 'La cuenta cambió')
+      const upstream = await fetch(
+        `${restOrigin}/rpc/get_service_offline_source`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${signDatabaseToken({ role: 'lvm_user', sub: user.id }, secret)}`,
+          },
+          body: JSON.stringify({
+            p_church_id: offline.churchId,
+            p_annex_id: offline.annexId,
+            p_service_id: offline.serviceId,
+          }),
+          signal: AbortSignal.timeout(15000),
+        },
+      )
+      const source = await upstream.json()
+      if (!upstream.ok) return reply(res, upstream.status, source)
+      const pack = buildOfflineService(source)
+      if (!offline.hash) return reply(res, 200, pack.manifest)
+      if (!pack.resources.has(offline.hash))
+        throw fail(409, 'El culto cambió. Reanudá la descarga actualizada.')
+      return reply(res, 200, pack.resources.get(offline.hash))
+    }
     const worship = worshipPath(url.pathname)
     const planning = worship || planningPath(url.pathname)
     if (planning) {
@@ -429,7 +467,13 @@ const server = createServer(async (req, res) => {
       if (!['GET', 'HEAD', 'POST', 'PATCH', 'DELETE'].includes(req.method))
         throw fail(405, 'Method not allowed')
       if (
-        ['rpc/save_church', 'rpc/save_church_membership'].includes(path) &&
+        [
+          'rpc/save_church',
+          'rpc/save_church_membership',
+          'rpc/save_annex',
+          'rpc/save_annex_membership',
+          'rpc/save_service_offline_settings',
+        ].includes(path) &&
         req.method !== 'POST'
       )
         throw fail(405, 'Method not allowed')

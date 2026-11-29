@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { AnnexAdministration } from './AnnexAdministration'
 import { Button } from '../../ui/Button'
 import { churchRpc, type Church, type ChurchMember } from './churchRepository'
 
@@ -136,6 +137,9 @@ export function ChurchAdministration({
             />
           )}
           {notice && <p role="status">{notice}</p>}
+          {global && selected && !locked && (
+            <AnnexAdministration key={selected} churchId={selected} />
+          )}
           {church && (
             <MembershipEditor
               key={`members:${church.id}:${church.revision}`}
