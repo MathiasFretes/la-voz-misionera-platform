@@ -75,12 +75,20 @@ export function buildOfflineService(source) {
     kind: item.kind,
     data: item,
   }))
-  for (const [index, scripture] of source.readings.entries())
+  const includedReadings = new Set(
+    service.items
+      .filter((item) => item.kind === 'SCRIPTURE')
+      .map((item) => digest(item.scripture)),
+  )
+  for (const [index, scripture] of source.readings.entries()) {
+    if (includedReadings.has(digest(scripture))) continue
+    includedReadings.add(digest(scripture))
     resources.push({
       id: `supplemental:${index}`,
       kind: 'READING',
       data: { id: `supplemental:${index}`, kind: 'SCRIPTURE', scripture },
     })
+  }
   if (
     new Set(resources.map((resource) => resource.id)).size !== resources.length
   )

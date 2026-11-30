@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import pg from 'pg'
 import { digest, canonical } from '../offline-service.mjs'
+import { validateServiceRecord } from '../service-record.mjs'
 assert.equal(process.env.LVM_ORIGIN, 'https://lvm-qa.invalid')
 const base = process.env.LVM_TEST_URL
 assert.equal(
@@ -235,6 +237,56 @@ try {
   checks.push(
     'Real API/PostgreSQL manifest and all songs/outlines/readings/announcements with SHA-256 and byte counts',
   )
+  if (existsSync(new URL('./offline-client.mjs', import.meta.url))) {
+    const { createServicePackages, serviceFromPackage } =
+      await import('./offline-client.mjs')
+    const rows = new Map()
+    const cache = createServicePackages(
+      {
+        read: async (key) => rows.get(key) ?? null,
+        update: async (key, change) => {
+          const next = change(rows.get(key) ?? null)
+          if (next === null) rows.delete(key)
+          else rows.set(key, next)
+        },
+      },
+      async (value) => digest(value),
+    )
+    const counts = new Map()
+    let interrupted = true
+    const dependencies = () => ({
+      generation: randomUUID(),
+      signal: AbortSignal.timeout(30000),
+      isCurrent: () => true,
+      prepareShell: async () => {},
+      manifest: async () => ok(await request(path(annexA, serviceA), a)),
+      resource: async (hash) => {
+        if (interrupted && hash === manifest.resources[2].sha256)
+          throw new Error('QA interrupted')
+        counts.set(hash, (counts.get(hash) || 0) + 1)
+        return ok(await request(`${path(annexA, serviceA)}/${hash}`, a))
+      },
+    })
+    await assert.rejects(
+      cache.prepare(manifest.scope, dependencies()),
+      /QA interrupted/,
+    )
+    assert.equal(await cache.read(manifest.scope), null)
+    interrupted = false
+    const downloaded = await cache.prepare(manifest.scope, dependencies())
+    assert.equal(counts.get(manifest.resources[0].sha256), 1)
+    assert.equal(counts.get(manifest.resources[1].sha256), 1)
+    assert.equal(
+      (await cache.read(manifest.scope)).manifest.sha256,
+      manifest.sha256,
+    )
+    const exported = serviceFromPackage(downloaded)
+    validateServiceRecord({ id: serviceA, venue: '', service: exported })
+    assert.deepEqual(exported, record(serviceA).service)
+    checks.push(
+      'Worship client core against real API/PostgreSQL: interruption, resume, verified resources and valid Presenter Service 0.1 export',
+    )
+  }
   assert.equal((await request(path(annexA, serviceA), null)).status, 401)
   forbidden(await request(path(annexA, serviceA), a, { account: b.id }))
   forbidden(await request(path(annexA, serviceA), b))

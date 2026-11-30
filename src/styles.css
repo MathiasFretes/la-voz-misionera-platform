@@ -941,3 +941,11 @@ p {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.service-offline-details > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+}

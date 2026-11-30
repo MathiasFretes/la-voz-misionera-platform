@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import console from 'node:console'
 import { execFileSync } from 'node:child_process'
-import { randomUUID } from 'node:crypto'
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises'
+import { randomUUID, createHash } from 'node:crypto'
+import { mkdtemp, mkdir, writeFile, rm, readFile } from 'node:fs/promises'
+import { build } from 'esbuild'
 import { tmpdir } from 'node:os'
 import { join, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -31,6 +32,44 @@ execFileSync(
   ['archive', '--format=tar', '-o', archive, 'HEAD', 'suite-api'],
   { cwd: root },
 )
+const clientRoot = resolve(root, '../LVM Worship')
+assert.equal(
+  execFileSync('git', ['status', '--porcelain'], {
+    cwd: clientRoot,
+    encoding: 'utf8',
+  }).trim(),
+  '',
+  'Commit the Worship candidate before the joint QA gate',
+)
+const clientCommit = execFileSync('git', ['rev-parse', 'HEAD'], {
+  cwd: clientRoot,
+  encoding: 'utf8',
+}).trim()
+const clientSource = join(
+  clientRoot,
+  'packages/core/src/setlists/servicePackages.ts',
+)
+const clientSourceSha256 = createHash('sha256')
+  .update(await readFile(clientSource))
+  .digest('hex')
+const extra = join(local, 'client')
+const bundledClient = join(extra, 'suite-api/test/offline-client.mjs')
+await mkdir(dirname(bundledClient), { recursive: true })
+await build({
+  entryPoints: [clientSource],
+  outfile: bundledClient,
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  target: 'node22',
+})
+execFileSync('tar', [
+  '-rf',
+  archive,
+  '-C',
+  extra,
+  'suite-api/test/offline-client.mjs',
+])
 const ssh = (script) =>
   execFileSync(
     'ssh',
@@ -58,6 +97,10 @@ try {
   )
   await writeFile(join(output, 'integration.log'), log)
   assert.ok(log.includes('Real API/PostgreSQL manifest'))
+  assert.ok(
+    log.includes('Worship client core against real API/PostgreSQL'),
+    'The joint client gate must actually execute',
+  )
   passed = true
   console.log(log.slice(-15000))
 } catch (error) {
@@ -80,6 +123,8 @@ try {
       {
         runId,
         commit,
+        clientCommit,
+        clientSourceSha256,
         passed,
         productionAccess: false,
         qaRoot: remote,

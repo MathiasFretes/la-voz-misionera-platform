@@ -192,13 +192,6 @@ export function ServiceEditorPage() {
 
   return (
     <>
-      {user && planning?.selected && planning.selected !== 'legacy' && (
-        <ServiceOfflineSettings
-          key={`${user.id}:${planning.selected}:${record.id}`}
-          churchId={planning.selected}
-          serviceId={record.id}
-        />
-      )}
       <ServiceSyncStatus
         status={persistence}
         retry={retry}
@@ -225,6 +218,18 @@ export function ServiceEditorPage() {
         </div>
         <span className="save-status">{notice}</span>
       </div>
+      {user && planning?.selected && planning.selected !== 'legacy' && (
+        <details
+          className="panel service-offline-details"
+          key={`${user.id}:${planning.selected}:${record.id}`}
+        >
+          <summary>Preparar paquete de culto sin conexión</summary>
+          <ServiceOfflineSettings
+            churchId={planning.selected}
+            serviceId={record.id}
+          />
+        </details>
+      )}
       {import.meta.env.VITE_SERVICE_WORSHIP === 'connected' &&
         user &&
         planning?.selected &&

@@ -112,3 +112,10 @@ test('a cited chapter must be attached before the package is offered', () => {
     ),
   )
 })
+
+test('identical chapter attachments are downloaded only once', () => {
+  const input = source()
+  input.readings.push({ ...input.readings[0] })
+  const { manifest } = buildOfflineService(input)
+  assert.equal(manifest.resources.filter((r) => r.kind === 'READING').length, 1)
+})

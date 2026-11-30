@@ -19,7 +19,9 @@ export function AnnexAdministration({ churchId }: { churchId: string }) {
     [person, setPerson] = useState(''),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
-    [version, setVersion] = useState(0)
+    [version, setVersion] = useState(0),
+    [newId, setNewId] = useState(() => crypto.randomUUID()),
+    [membersFor, setMembersFor] = useState('')
   useEffect(() => {
     let active = true
     Promise.all([
@@ -49,7 +51,10 @@ export function AnnexAdministration({ churchId }: { churchId: string }) {
         p_annex_id: selected,
       })
         .then((m) => {
-          if (active) setMembers(m)
+          if (active) {
+            setMembers(m)
+            setMembersFor(selected)
+          }
         })
         .catch((e) => {
           if (active) setError(e.message)
@@ -72,6 +77,7 @@ export function AnnexAdministration({ churchId }: { churchId: string }) {
     }
   }
   const annex = annexes.find((a) => a.id === selected)
+  const currentMembers = membersFor === selected ? members : []
   return (
     <section className="card form-stack" aria-label="Anexos">
       <h3>Anexos y acceso al culto</h3>
@@ -81,6 +87,9 @@ export function AnnexAdministration({ churchId }: { churchId: string }) {
         acceso institucional.
       </p>
       {error && <p role="alert">{error}</p>}
+      <Button disabled={busy} onClick={() => setVersion((value) => value + 1)}>
+        Actualizar anexos
+      </Button>
       <label>
         Anexo
         <select
@@ -130,12 +139,13 @@ export function AnnexAdministration({ churchId }: { churchId: string }) {
           void action(async () => {
             const saved = await churchRpc<Annex>('save_annex', {
               p_church_id: churchId,
-              p_id: selected || crypto.randomUUID(),
+              p_id: selected || newId,
               p_name: name,
               p_status: status,
               p_expected_revision: annex?.revision || 0,
             })
             setSelected(saved.id)
+            setNewId(crypto.randomUUID())
           })
         }
       >
@@ -162,7 +172,7 @@ export function AnnexAdministration({ churchId }: { churchId: string }) {
             {(['active', 'suspended'] as const).map((next) => (
               <Button
                 key={next}
-                disabled={busy || !person}
+                disabled={busy || !person || membersFor !== selected}
                 onClick={() =>
                   void action(() =>
                     churchRpc('save_annex_membership', {
@@ -171,8 +181,8 @@ export function AnnexAdministration({ churchId }: { churchId: string }) {
                       p_user_id: person,
                       p_status: next,
                       p_expected_revision:
-                        members.find((m) => m.user_id === person)?.revision ||
-                        0,
+                        currentMembers.find((m) => m.user_id === person)
+                          ?.revision || 0,
                     }),
                   )
                 }
@@ -184,7 +194,7 @@ export function AnnexAdministration({ churchId }: { churchId: string }) {
             ))}
           </div>
           <ul>
-            {members.map((m) => (
+            {currentMembers.map((m) => (
               <li key={m.user_id}>
                 {people.find((p) => p.user_id === m.user_id)?.display_name ||
                   m.user_id}{' '}

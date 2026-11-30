@@ -45,6 +45,21 @@ jobs:
           docker exec -i ${{ job.services.postgres.id }} psql -U lvm_owner -d lvm_planning_ci -v ON_ERROR_STOP=1 < suite-api/test/editor-revisions.sql
           docker exec -i ${{ job.services.postgres.id }} psql -U lvm_owner -d lvm_planning_ci -v ON_ERROR_STOP=1 < suite-api/test/editor-draft-lifecycle.sql
       - run: npx playwright install --with-deps chromium
+      - name: Build annex and offline package administration UI for QA
+        run: npm run build
+        env:
+          VITE_SERVICE_AUTH: '1'
+          VITE_SERVICE_PLANNING: church
+      - name: Annex and package administration browser gate (local fixture API)
+        run: |
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 5193 --strictPort &
+          node scripts/verify-offline-service-ui.mjs
+      - name: Upload offline package administration evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: offline-service-administration-qa
+          path: test-results/offline-service-ui/
       - run: npm run test:planning-journal
       - name: Official suite integration and native activation modes (isolated Docker PostgreSQL)
         run: sh suite-api/test/run-isolated.sh
