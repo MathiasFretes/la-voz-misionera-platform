@@ -2,6 +2,8 @@
 
 Fecha: 30 de noviembre de 2026. Gate `8a495877-90ac-46cf-ab80-19ce3ee2d733`. Runner Service `07448cfea9782319245d307a12f8e33cd4064ad7`; cliente Worship `c86b17f009e4d29c22f52b06e8a4a96529be2a2f`.
 
+Actualización: el [ensayo posterior con base API corregida](browser-restart-2026-11-30.md) fue aprobado. Este informe conserva el resultado fallido original sin sobrescribir su evidencia.
+
 ## Cambio preparado
 
 El runner de Worship usa un perfil persistente exclusivo del ensayo. Cierra el contexto persistente, exige que el navegador anterior quede desconectado y abre un proceso nuevo con ese mismo perfil, sin conexión antes de navegar. Comprueba la cookie Secure/HttpOnly sin reinyectarla. El recorrido preparado compara el diario completo y su UUID pendiente, reconecta con PostgreSQL y repite el cierre/apertura después de recuperar un borrador privado.

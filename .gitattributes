@@ -2,3 +2,5 @@ suite-api/test/run-isolated.sh text eol=lf
 suite-api/test/arrangements-browser-qa.sh text eol=lf
 docs/qa/versioned-repertoire-presenter-2026-11-30/complete-service-for-presenter.json -text
 docs/qa/versioned-repertoire-presenter-2026-11-30/downloaded-worship-plan.json -text
+docs/qa/browser-restart-2026-11-30/complete-service-for-presenter.json -text
+docs/qa/browser-restart-2026-11-30/downloaded-worship-plan.json -text

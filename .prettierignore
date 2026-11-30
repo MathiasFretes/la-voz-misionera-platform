@@ -5,3 +5,5 @@ package-lock.json
 # Preserve the exact downloaded/imported artifacts whose byte hashes are evidence.
 docs/qa/versioned-repertoire-presenter-2026-11-30/complete-service-for-presenter.json
 docs/qa/versioned-repertoire-presenter-2026-11-30/downloaded-worship-plan.json
+docs/qa/browser-restart-2026-11-30/complete-service-for-presenter.json
+docs/qa/browser-restart-2026-11-30/downloaded-worship-plan.json
