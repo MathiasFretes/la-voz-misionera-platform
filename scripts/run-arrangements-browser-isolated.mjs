@@ -321,7 +321,27 @@ try {
     browserRestarts++
     return { page, context }
   }
+  const initialSessionRequest = worshipMode
+    ? page.waitForRequest(
+        (request) => new URL(request.url()).pathname.endsWith('/auth/session'),
+        { timeout: 10000 },
+      )
+    : null
   await page.goto(origin)
+  if (initialSessionRequest) {
+    const request = await initialSessionRequest
+    assert.equal(
+      request.url(),
+      `${origin}/api/auth/session`,
+      'The built app must use the QA API base, including /api',
+    )
+    const response = await request.response()
+    assert.equal(response?.status(), 200)
+    assert.ok(Object.hasOwn(await response.json(), 'session'))
+    checks.push(
+      'The actual Worship build requests the JSON session endpoint at the isolated same-origin /api/auth/session',
+    )
+  }
   // Keep DNS, Secure cookie processing and every authenticated request inside
   // Chromium; Node's APIRequestContext does not use Chromium's QA host mapping.
   async function browserRequest(method, url, options = {}) {
