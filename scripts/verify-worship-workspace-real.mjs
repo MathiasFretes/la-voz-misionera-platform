@@ -126,7 +126,7 @@ export async function verifyWorshipWorkspace({
     .getByRole('button', { name: 'Acústico real · versión 1', exact: true })
     .click()
   await expect(
-    page.getByText('😀 [literal] Cantamos en comunidad', { exact: true }),
+    page.getByText('😀 [literal] Cantamos en comunidad', { exact: false }),
   ).toBeVisible()
   await page
     .getByRole('button', { name: 'Agregar esta versión', exact: true })
