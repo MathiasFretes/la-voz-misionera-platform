@@ -5,6 +5,12 @@ DO $$ BEGIN
   OR EXISTS(SELECT FROM private.worship_arrangement_occurrences) OR EXISTS(SELECT FROM private.arrangement_operations)
  THEN RAISE EXCEPTION 'Rollback bloqueado: conservar el historial y preparar una migración hacia adelante.' USING ERRCODE='55000'; END IF;
 END $$;
+CREATE OR REPLACE FUNCTION public.get_worship_exchange(p_church_id uuid,p_service_id text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+BEGIN
+ PERFORM 1 FROM private.churches WHERE id=p_church_id FOR UPDATE;
+ IF NOT private.can_access_service(p_church_id,p_service_id,false) THEN RAISE insufficient_privilege; END IF;
+ RETURN private.get_worship_exchange(p_church_id,p_service_id);
+END $$;
 DROP FUNCTION public.get_worship_arrangement_occurrences(uuid,text,integer);
 DROP FUNCTION public.save_worship_arrangements(uuid,text,jsonb,integer,integer,uuid);
 DROP FUNCTION public.save_song_arrangement(uuid,uuid,uuid,uuid,jsonb,integer,uuid);

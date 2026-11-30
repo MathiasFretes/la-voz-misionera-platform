@@ -283,6 +283,7 @@ try {
     const scope = { userId: musician.id, churchId: c, annexId: a }
     const catalogClient = client.createArrangementCatalog({
       scope,
+      serviceId: service,
       isActive: () => active,
       request: (path, init) =>
         fetch(`${base}${path}`, {
@@ -481,7 +482,19 @@ try {
       },
     }
     const journal = client.createWorshipExchangeRepository(journalOptions)
-    await journal.refresh()
+    const journalInitial = await journal.refresh()
+    assert.equal(journalInitial.exchange.annexId, a)
+    const wrongAnnex = client.createWorshipExchangeRepository({
+      ...journalOptions,
+      scope: { ...journalOptions.scope, annexId: b, branchId: randomUUID() },
+    })
+    await assert.rejects(wrongAnnex.refresh(), (error) => error.status === 409)
+    wrongAnnex.dispose()
+    assert.equal(
+      journalValues.size,
+      1,
+      'Wrong-annex exchange must not be persisted',
+    )
     await journal.edit((draft) => ({
       ...draft,
       entries: [
@@ -538,7 +551,7 @@ try {
     )
     reopened.dispose()
     console.log(
-      'PASS Worship version journal against real API/PostgreSQL: durable mixed selections, offline restart, exact UUID, structured export and verified sparse provenance',
+      'PASS Worship version journal against real API/PostgreSQL: bound annex context, wrong-annex rejection, durable mixed selections, offline restart, exact UUID, structured export and verified sparse provenance',
     )
     active = false
     await assert.rejects(catalogClient.list(), /scope/)

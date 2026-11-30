@@ -82,6 +82,16 @@ function server(value = exchange, applyStatus = 200) {
   vi.stubGlobal('fetch', fetcher)
   return fetcher
 }
+it('preserves the annex returned by the API in the preparation link', async () => {
+  const annexId = '00000000-0000-4000-8000-000000000099'
+  server({ ...exchange, annexId })
+  render(<WorshipReview {...props} />)
+  const link = await screen.findByRole('link', { name: 'Preparar en Worship' })
+  const url = new URL(link.getAttribute('href')!, 'https://lvm-qa.invalid')
+  expect(url.searchParams.get('annexId')).toBe(annexId)
+  expect(url.searchParams.get('churchId')).toBe(props.churchId)
+  expect(url.searchParams.get('serviceId')).toBe(props.record.id)
+})
 it('requires explicit review and sends both revisions with the authenticated account', async () => {
   const fetcher = server()
   render(<WorshipReview {...props} />)

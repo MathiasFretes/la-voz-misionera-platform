@@ -5,6 +5,7 @@ import type { PersistenceStatus } from '../../repositories/ServiceRepository'
 import { Button } from '../../ui/Button'
 
 export type WorshipExchange = {
+  annexId?: string | null
   context: WorshipContext
   plan: WorshipPlan | null
   revision: number
@@ -210,7 +211,7 @@ function ScopedWorshipReview({
         {synced && exchange?.canPrepare && (
           <a
             className="button secondary"
-            href={`/setlist?churchId=${encodeURIComponent(churchId)}&serviceId=${encodeURIComponent(record.id)}`}
+            href={`/setlist?churchId=${encodeURIComponent(churchId)}&serviceId=${encodeURIComponent(record.id)}${exchange.annexId ? `&annexId=${encodeURIComponent(exchange.annexId)}` : ''}`}
           >
             Preparar en Worship
           </a>

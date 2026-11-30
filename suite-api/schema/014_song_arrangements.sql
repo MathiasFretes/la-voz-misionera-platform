@@ -120,6 +120,13 @@ END $$;
 CREATE TRIGGER immutable_version BEFORE UPDATE OR DELETE ON private.song_arrangement_versions FOR EACH ROW EXECUTE FUNCTION private.keep_arrangement_history();
 CREATE TRIGGER immutable_occurrence BEFORE UPDATE OR DELETE ON private.worship_arrangement_occurrences FOR EACH ROW EXECUTE FUNCTION private.keep_arrangement_history();
 
+CREATE OR REPLACE FUNCTION public.get_worship_exchange(p_church_id uuid,p_service_id text) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+BEGIN
+ PERFORM 1 FROM private.churches WHERE id=p_church_id FOR UPDATE;
+ IF NOT private.can_access_service(p_church_id,p_service_id,false) THEN RAISE insufficient_privilege; END IF;
+ RETURN private.get_worship_exchange(p_church_id,p_service_id)||jsonb_build_object('annexId',
+  (SELECT annex_id FROM private.service_annexes WHERE church_id=p_church_id AND service_id=p_service_id));
+END $$;
 CREATE FUNCTION public.list_song_arrangements(p_church_id uuid,p_annex_id uuid) RETURNS SETOF jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path='' AS $$
 BEGIN
