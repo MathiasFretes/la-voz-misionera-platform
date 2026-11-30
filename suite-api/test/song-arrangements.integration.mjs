@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import pg from 'pg'
 import { parseWorshipPlan } from '../worship-contract.mjs'
 
@@ -275,6 +276,111 @@ try {
     ).length,
     2,
   )
+  const clientModule = new URL('./arrangement-client.mjs', import.meta.url)
+  if (existsSync(clientModule)) {
+    const client = await import(clientModule.href)
+    let active = true
+    const scope = { userId: musician.id, churchId: c, annexId: a }
+    const catalogClient = client.createArrangementCatalog({
+      scope,
+      isActive: () => active,
+      request: (path, init) =>
+        fetch(`${base}${path}`, {
+          ...init,
+          headers: {
+            ...Object.fromEntries(new globalThis.Headers(init.headers)),
+            Origin: process.env.LVM_ORIGIN,
+            Cookie: musician.cookie,
+          },
+        }),
+    })
+    const versionOne = client.selectArrangementVersion(
+      (await catalogClient.versions(arrangement)).find(
+        (row) => row.revision === 1,
+      ),
+      scope,
+    )
+    const literalDocument = globalThis.structuredClone(doc)
+    literalDocument.song.sections[0].lines[0].text =
+      '😀 [texto literal] Cantamos en comunidad'
+    const third = ok(
+      await rpc('save_song_arrangement', admin, {
+        ...create,
+        p_document: literalDocument,
+        p_expected_revision: 2,
+        p_operation_id: randomUUID(),
+      }),
+    )
+    const versionThree = client.selectArrangementVersion(third, scope)
+    assert.equal(versionOne.revision, 1)
+    assert.equal(
+      versionOne.snapshot.sections[0].lines[0].text,
+      'Cantamos en comunidad',
+    )
+    const input = {
+      scope,
+      serviceId: service,
+      operationId: randomUUID(),
+      revision: 1,
+      serviceRevision: 2,
+      selections: [
+        { version: versionOne, key: 'G' },
+        { version: versionThree, key: 'A' },
+      ],
+    }
+    const command = client.arrangementSelectionCommand(input)
+    assert.deepEqual(
+      client.arrangementSelectionCommand(JSON.parse(JSON.stringify(input))),
+      command,
+    )
+    const prepared = ok(
+      await request(
+        command.path.replace('/api/', ''),
+        musician,
+        JSON.parse(command.init.body),
+      ),
+    )
+    assert.deepEqual(prepared.plan.songs, command.expectedSongs)
+    assert.equal(
+      prepared.plan.songs[1].sections[0].lines[0].text,
+      '😀 [texto literal] Cantamos en comunidad',
+    )
+    assert.deepEqual(
+      ok(
+        await request(
+          command.path.replace('/api/', ''),
+          musician,
+          JSON.parse(command.init.body),
+        ),
+      ),
+      prepared,
+    )
+    const provenance = ok(
+      await rpc('get_worship_arrangement_occurrences', musician, {
+        p_church_id: c,
+        p_service_id: service,
+        p_plan_revision: 2,
+      }),
+    )
+    assert.deepEqual(
+      provenance.map((row) => row.revision),
+      [1, 3],
+    )
+    assert.deepEqual(
+      ok(await request(`churches/${c}/services`, admin, undefined, 'GET')).find(
+        (record) => record.id === service,
+      ),
+      approved,
+    )
+    active = false
+    await assert.rejects(catalogClient.list(), /scope/)
+    console.log(
+      'PASS Worship arrangement client core against real API/PostgreSQL: exact versions, literal lyrics, canonical bass transposition, recoverable UUID, provenance and unchanged approved service',
+    )
+  } else
+    console.log(
+      'SKIP joint Worship arrangement client: no bundled candidate supplied',
+    )
   ok(
     await rpc('save_annex_membership', admin, {
       p_church_id: c,
