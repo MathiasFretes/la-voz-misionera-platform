@@ -422,6 +422,7 @@ try {
       p_personal_song_id: null,
       p_payload: {
         title: 'Original LVM QA real',
+        artist: 'José Pérez',
         default_key: 'G',
         tags: ['QA'],
         chordpro_content: '[G/B]Cantamos en comunidad',

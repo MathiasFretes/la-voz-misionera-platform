@@ -481,4 +481,34 @@ export async function verifyWorshipWorkspace({
     path: join(output, 'recovered-draft-mobile.png'),
     fullPage: true,
   })
+  await page.goto(`${origin}/songs`)
+  await page.getByText('Filtros musicales', { exact: true }).click()
+  await page
+    .getByRole('searchbox', { name: 'Autor o artista', exact: true })
+    .fill('PEREZ jose')
+  await expect(
+    page.getByRole('option', { name: new RegExp(published.title) }),
+  ).toBeVisible()
+  await page
+    .getByRole('searchbox', { name: 'Autor o artista', exact: true })
+    .fill('Autor inexistente QA')
+  await expect(
+    page.getByRole('option', { name: new RegExp(published.title) }),
+  ).toHaveCount(0)
+  await page
+    .getByRole('button', { name: 'Restablecer filtros musicales', exact: true })
+    .click()
+  await expect(
+    page.getByRole('searchbox', { name: 'Autor o artista', exact: true }),
+  ).toHaveValue('')
+  await expect(
+    page.getByRole('option', { name: new RegExp(published.title) }),
+  ).toBeVisible()
+  await page.screenshot({
+    path: join(output, 'author-filter-mobile.png'),
+    fullPage: true,
+  })
+  checks.push(
+    'The real catalog filters its PostgreSQL author Jose/Perez independently of title search, rejects an unmatched author and resets on the actual controls',
+  )
 }
