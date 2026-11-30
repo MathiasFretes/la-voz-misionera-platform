@@ -325,4 +325,86 @@ export async function verifyWorshipWorkspace({
     path: join(output, 'worship-mobile.png'),
     fullPage: true,
   })
+  const legacyKey = `lvm.worship.service-draft.v1:${JSON.stringify([account, church, serviceId])}:${randomUUID()}`
+  const legacyRaw = JSON.stringify({
+    name: 'Ensayo anterior QA',
+    serviceDate: null,
+    entries: [
+      {
+        songId: published.id,
+        sourceSong: {
+          id: published.id,
+          title: published.title,
+          originalKey: 'G',
+          chordpro_content: '[G/B]Contenido anterior original',
+        },
+        toKey: 'A',
+        notes: 'Recordar entrada suave',
+        sectionOrderText: '1',
+      },
+    ],
+  })
+  await page.evaluate(
+    ({ key, raw }) => globalThis.localStorage.setItem(key, raw),
+    { key: legacyKey, raw: legacyRaw },
+  )
+  await page
+    .getByRole('button', { name: 'Recuperar borrador anterior', exact: true })
+    .click()
+  await page
+    .getByRole('button', { name: 'Ensayo anterior QA · 1', exact: true })
+    .click()
+  await expect(page.getByRole('combobox')).toHaveCount(3)
+  await expect(
+    page
+      .getByRole('region', { name: 'Vista previa de recuperación' })
+      .getByText('Recordar entrada suave'),
+  ).toBeVisible()
+  await page
+    .getByRole('button', {
+      name: 'Copiar este borrador al repertorio actual',
+      exact: true,
+    })
+    .click()
+  await expect(page.getByRole('combobox')).toHaveCount(1)
+  await expect(page.getByRole('combobox')).toHaveValue('A')
+  await expect(
+    page.getByText('Recordar entrada suave', { exact: true }),
+  ).toBeVisible()
+  assert.equal(
+    await page.evaluate(
+      (key) => globalThis.localStorage.getItem(key),
+      legacyKey,
+    ),
+    legacyRaw,
+  )
+  const recovered = await page.evaluate(() =>
+    JSON.parse(
+      globalThis.localStorage.getItem(
+        Object.keys(globalThis.localStorage).find((key) =>
+          key.startsWith('lvm.worship.connected.v1:'),
+        ),
+      ),
+    ),
+  )
+  assert.equal(recovered.pending, null)
+  assert.equal(
+    recovered.draft.entries[0].snapshot.sections[0].lines[0].chords[0].symbol,
+    'A/C#',
+  )
+  assert.equal(recovered.draft.entries[0].notes, 'Recordar entrada suave')
+  assert.equal(recovered.draft.entries[0].arrangement, undefined)
+  assert.deepEqual((await getExchange()).plan, exchange.plan)
+  await page.reload()
+  await expect(page.getByRole('combobox')).toHaveValue('A')
+  await expect(
+    page.getByText('Recordar entrada suave', { exact: true }),
+  ).toBeVisible()
+  checks.push(
+    'Explicit legacy draft preview/replacement preserved source bytes, local notes and transposed snapshot across reload without sending or changing the approved server proposal',
+  )
+  await page.screenshot({
+    path: join(output, 'recovered-draft-mobile.png'),
+    fullPage: true,
+  })
 }
