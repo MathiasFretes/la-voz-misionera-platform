@@ -1,0 +1,12 @@
+{
+  "clientCommit": "ea1232f54241a597118e56270c9af56c4767db2f",
+  "androidBundleSha256": "df8349441e10cb05b738ba420dab9cf45e0cd25ce2aba57e4523084622274103",
+  "iosBundleSha256": "aac3506459279d357554fe4f1a9e0738f40e897ecba6ca4fe228eb71d289861f",
+  "androidOutput": "D:/lvm-qa/native-arrangement-picker-ea1232f54-android",
+  "iosOutput": "D:/lvm-qa/native-arrangement-picker-ea1232f54-ios",
+  "exportsPassed": true,
+  "physicalTestPerformed": false,
+  "nativeUiExercised": false,
+  "apkDistributed": false,
+  "productionChanged": false
+}

@@ -1,0 +1,76 @@
+#1 [internal] load local bake definitions
+#1 reading from stdin 680B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 254B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 67B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 199.58kB done
+#5 DONE 0.0s
+
+#6 [1/5] FROM docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#6 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a 0.0s done
+#6 DONE 0.0s
+
+#7 [2/5] WORKDIR /app
+#7 CACHED
+
+#8 [3/5] COPY package*.json ./
+#8 CACHED
+
+#9 [4/5] RUN npm ci --omit=dev
+#9 CACHED
+
+#10 [5/5] COPY . .
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers done
+#11 exporting manifest sha256:ce456c1f59830041831a45a36d2eeb755cc698b82882c627aa5a46116454907f 0.0s done
+#11 exporting config sha256:52c443ed1b46baa48b03625b8379b0326ddc45bb3cc03385467b73326c4bbdcf 0.0s done
+#11 exporting attestation manifest sha256:87af60ab8ab727b68c5ab4d92a2481aa982751172c6d8a1bb7caa96f75849fe7 0.0s done
+#11 exporting manifest list sha256:df267fe7c6c1425c4b2c2320b25549972d026b759e440d073ef0e1b1cfcf2340 0.0s done
+#11 naming to docker.io/library/lvm-suite-lvm-suite-integrationmgnbap-api:latest done
+#11 unpacking to docker.io/library/lvm-suite-lvm-suite-integrationmgnbap-api:latest done
+#11 DONE 0.1s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+RUN official integration: api-off
+PASS: auth, one-time activation and revocation, CSRF, role escalation rejection, private data isolation, catalog, nested setlists, stars, session codes and administrator-only public inbox
+RUN official integration: api-disabled
+PASS: auth, one-time activation and revocation, CSRF, role escalation rejection, private data isolation, catalog, nested setlists, stars, session codes and administrator-only public inbox
+RUN official integration: api-on
+PASS: auth, one-time activation and revocation, CSRF, role escalation rejection, private data isolation, catalog, nested setlists, stars, session codes and administrator-only public inbox
+{
+  "passed": 8,
+  "checks": [
+    "Explicit annex assignment and authorized institutional content",
+    "Rollback refuses to erase annex assignments already in use",
+    "Real API/PostgreSQL manifest and all songs/outlines/readings/announcements with SHA-256 and byte counts",
+    "Anonymous, wrong-account, cross-annex and replayed resource URLs denied; global admin institutional access retained",
+    "Legacy church listing/planning/worship paths cannot bypass annex authorization",
+    "Revision/CAS conflicts and stale resource hashes reject an outdated package",
+    "Membership revocation immediately rejects fresh manifests, resources and existing exchange paths",
+    "SQL denies direct table access and invocation of unscoped legacy helpers"
+  ],
+  "productionAccess": false,
+  "nativeAuthEnabled": false
+}
+PASS: church isolation, scoped capabilities, no global escalation, role/member/church revocation on existing sessions, last administrator, concurrent revisions, private tables and audit history
+PASS default/explicit-off native routes and old Bearer rejected; enabled native permissions/logout/password revocation; web sessions work in every mode
+PASS mixed Worship occurrences: exact order, sparse verified provenance, unchanged plain snapshots, atomic validation, replay, UUID reuse rejection and permissions
+PASS Worship version journal against real API/PostgreSQL: bound annex context, wrong-annex rejection, durable mixed selections, offline restart, exact UUID, structured export and verified sparse provenance
+PASS Worship arrangement client core against real API/PostgreSQL: exact versions, literal lyrics, canonical bass transposition, recoverable UUID, provenance and unchanged approved service
+PASS arrangement HTTP/API/PostgreSQL: publication, scoped catalog, immutable history, two-key occurrences, contract 0.1, apply, real concurrent 409, replay and revocation
+PASS isolated official integration in all modes, church identity, native flag and web compatibility
