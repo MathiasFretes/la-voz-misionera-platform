@@ -52,11 +52,22 @@ const clientSource = join(
 const clientSourceSha256 = createHash('sha256')
   .update(await readFile(clientSource))
   .digest('hex')
+const journalSource = join(
+  clientRoot,
+  'packages/core/src/setlists/worshipExchange.ts',
+)
+const journalSourceSha256 = createHash('sha256')
+  .update(await readFile(journalSource))
+  .digest('hex')
 const extra = join(local, 'client')
 const bundledClient = join(extra, 'suite-api/test/arrangement-client.mjs')
 await mkdir(dirname(bundledClient), { recursive: true })
 await build({
-  entryPoints: [clientSource],
+  stdin: {
+    contents: `export * from ${JSON.stringify(clientSource.replaceAll('\\', '/'))}; export * from ${JSON.stringify(journalSource.replaceAll('\\', '/'))};`,
+    resolveDir: clientRoot,
+    loader: 'ts',
+  },
   outfile: bundledClient,
   bundle: true,
   platform: 'node',
@@ -101,6 +112,10 @@ try {
     log.includes('Worship arrangement client core against real API/PostgreSQL'),
     'The joint client gate must actually execute',
   )
+  assert.ok(
+    log.includes('Worship version journal against real API/PostgreSQL'),
+    'The durable journal gate must actually execute',
+  )
   passed = true
   console.log(log.slice(-15000))
 } catch (error) {
@@ -125,6 +140,7 @@ try {
         commit,
         clientCommit,
         clientSourceSha256,
+        journalSourceSha256,
         passed,
         productionAccess: false,
         qaRoot: remote,

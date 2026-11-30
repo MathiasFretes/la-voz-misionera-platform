@@ -446,6 +446,100 @@ try {
     console.log(
       'PASS mixed Worship occurrences: exact order, sparse verified provenance, unchanged plain snapshots, atomic validation, replay, UUID reuse rejection and permissions',
     )
+    const journalValues = new Map()
+    let offline = false
+    const journalOptions = {
+      scope: {
+        userId: musician.id,
+        churchId: c,
+        annexId: a,
+        serviceId: service,
+        branchId: randomUUID(),
+      },
+      storage: {
+        getItem: async (key) => journalValues.get(key) ?? null,
+        setItem: async (key, value) => {
+          journalValues.set(key, value)
+        },
+      },
+      uuid: randomUUID,
+      isActive: () => active,
+      request: async (path, init) => {
+        if (offline) throw new Error('Offline QA')
+        if (init.method === 'POST') {
+          const pending = JSON.parse([...journalValues.values()][0]).pending
+          assert.equal(JSON.parse(init.body).p_operation_id, pending.id)
+        }
+        return fetch(`${base}${path}`, {
+          ...init,
+          headers: {
+            ...Object.fromEntries(new globalThis.Headers(init.headers)),
+            Origin: process.env.LVM_ORIGIN,
+            Cookie: musician.cookie,
+          },
+        })
+      },
+    }
+    const journal = client.createWorshipExchangeRepository(journalOptions)
+    await journal.refresh()
+    await journal.edit((draft) => ({
+      ...draft,
+      entries: [
+        {
+          id: randomUUID(),
+          song: {
+            id: versionThree.snapshot.songId,
+            title: versionThree.snapshot.title,
+            originalKey: 'G',
+            chordpro_content: '',
+          },
+          toKey: 'A',
+          arrangement: versionThree,
+        },
+        {
+          id: randomUUID(),
+          song: {
+            id: 'legacy-journal',
+            title: 'Canción común',
+            originalKey: 'G',
+            chordpro_content: '[G]Cantamos [D/F#]juntos',
+          },
+          toKey: 'A',
+        },
+      ],
+    }))
+    const journalQueued = await journal.queue()
+    offline = true
+    await assert.rejects(journal.flush(), /Offline QA/)
+    journal.dispose()
+    offline = false
+    const reopened = client.createWorshipExchangeRepository(journalOptions)
+    assert.deepEqual((await reopened.read()).pending, journalQueued.pending)
+    const journalSaved = await reopened.flush()
+    assert.equal(journalSaved.pending, null)
+    assert.deepEqual(
+      journalSaved.exchange.plan,
+      journalQueued.pending.input.plan,
+    )
+    assert.deepEqual(
+      client.buildConnectedWorshipPlan(journalSaved.draft),
+      journalQueued.pending.input.plan,
+    )
+    const journalProvenance = ok(
+      await rpc('get_worship_arrangement_occurrences', musician, {
+        p_church_id: c,
+        p_service_id: service,
+        p_plan_revision: journalSaved.exchange.revision,
+      }),
+    )
+    assert.deepEqual(
+      journalProvenance.map((row) => [row.ordinal, row.revision]),
+      [[1, 3]],
+    )
+    reopened.dispose()
+    console.log(
+      'PASS Worship version journal against real API/PostgreSQL: durable mixed selections, offline restart, exact UUID, structured export and verified sparse provenance',
+    )
     active = false
     await assert.rejects(catalogClient.list(), /scope/)
     console.log(
