@@ -21,3 +21,9 @@ El candidato del paquete completo en Expo se trabaja en Worship `claude/native-s
 La evidencia del recorrido Web → Presenter está en [el informe de aceptación](qa/phase1-connected-2026-11-30.md). Los [SHA servidos por HTTPS](qa/phase1-connected-2026-11-30/deployed-shas.json) siguen siendo Service `406fa3f1` y Worship `3dc0845a`. La autenticación nativa productiva permanece desactivada; el nuevo candidato Expo requiere un entorno QA HTTPS separado con su activación explícita.
 
 Las exclusiones siguen vigentes: tesorería, viajes, escuela completa, exámenes, certificados y audiciones no forman parte de este plan. Las notas, tareas, estudios y borradores personales no se convierten en información administrativa global. El objetivo permanece abierto hasta demostrar todos los criterios, no solamente los de la fase 1 Web.
+
+## Avance de la fase 2 — lectura musical
+
+Worship `claude/musical-presentation-20261130`, commit `509ea899b`, agrega grados relativos al tono y simplificación visual opcional en el lector Web. El núcleo compartido conserva calidad, alteraciones y bajo; sus/add requieren opciones explícitas. La preferencia de lectura no modifica el arreglo oficial, sus exportaciones ni los diagramas originales. Chromium local verificó escritorio, panel móvil y recuperación tras recarga. Web: 631 pruebas, build, lint y paridad de idiomas aprobados. La rama parte de main: las 950 pruebas móviles y las exportaciones Android/iOS verifican compatibilidad, pero todavía faltan los controles equivalentes en Expo. No se fusionó ni desplegó.
+
+La fase 2 continúa abierta: controles Expo y preferencias completas, arreglos institucionales versionados y su historial, catálogo/filtros/estados de preparación, importación masiva validada y paridad de diagramas/tutoriales. No sustituir este avance parcial por el cierre de la fase.
