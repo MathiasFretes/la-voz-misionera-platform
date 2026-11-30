@@ -118,6 +118,30 @@ export async function verifyWorshipWorkspace({
   await page
     .getByRole('button', { name: 'Cargar arreglos', exact: true })
     .click()
+  await expect(
+    page.getByRole('button', {
+      name: 'Arreglo actual · Original LVM QA real',
+      exact: true,
+    }),
+  ).toBeVisible()
+  await page.getByRole('radio', { name: 'Nueva', exact: true }).check()
+  await expect(
+    page.getByRole('button', {
+      name: 'Arreglo actual · Original LVM QA real',
+      exact: true,
+    }),
+  ).toHaveCount(0)
+  await page.getByRole('radio', { name: 'Ensayada', exact: true }).check()
+  await page.getByRole('radio', { name: 'Adoración', exact: true }).check()
+  await expect(
+    page.getByRole('button', {
+      name: 'Arreglo actual · Original LVM QA real',
+      exact: true,
+    }),
+  ).toBeVisible()
+  checks.push(
+    'Preparation and genre controls filter the real annex catalog without selecting or changing a service occurrence',
+  )
   await page
     .getByRole('button', {
       name: 'Arreglo actual · Original LVM QA real',
