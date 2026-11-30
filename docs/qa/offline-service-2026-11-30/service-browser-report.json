@@ -1,0 +1,10 @@
+{
+  "productionAccess": false,
+  "api": "fixture; PostgreSQL permissions tested separately",
+  "writes": [
+    "save_annex",
+    "save_annex_membership",
+    "save_service_offline_settings"
+  ],
+  "errors": []
+}

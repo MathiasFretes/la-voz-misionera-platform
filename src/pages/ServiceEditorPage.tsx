@@ -7,6 +7,7 @@ import { ItemEditor } from '../features/services/ItemEditor'
 import { useServices } from '../features/services/useServices'
 import { usePlanning } from '../features/services/PlanningContext'
 import { useSuiteUser } from '../features/auth/SuiteAuth'
+import { ServiceOfflineSettings } from '../features/services/ServiceOfflineSettings'
 import { WorshipReview } from '../features/services/WorshipReview'
 import { ServiceSyncStatus } from '../features/services/ServiceSyncStatus'
 import {
@@ -217,6 +218,18 @@ export function ServiceEditorPage() {
         </div>
         <span className="save-status">{notice}</span>
       </div>
+      {user && planning?.selected && planning.selected !== 'legacy' && (
+        <details
+          className="panel service-offline-details"
+          key={`${user.id}:${planning.selected}:${record.id}`}
+        >
+          <summary>Preparar paquete de culto sin conexión</summary>
+          <ServiceOfflineSettings
+            churchId={planning.selected}
+            serviceId={record.id}
+          />
+        </details>
+      )}
       {import.meta.env.VITE_SERVICE_WORSHIP === 'connected' &&
         user &&
         planning?.selected &&

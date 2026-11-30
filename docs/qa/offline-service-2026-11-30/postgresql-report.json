@@ -1,0 +1,10 @@
+{
+  "runId": "08a0ca8a-bf54-4ffd-ac43-1cd1e97722c6",
+  "commit": "70a9b21febbf57d80f11d43efd374a2aa2d1c023",
+  "clientCommit": "d8cfaf127d7ccd5cd309c17c2c0747c56849363d",
+  "clientSourceSha256": "fb36a1faf8ba8a53a18dac72f20df04f08df516dd0bd3971620fa1765cfe52d4",
+  "passed": true,
+  "productionAccess": false,
+  "qaRoot": "/tmp/lvm-offline-qa-08a0ca8a-bf54-4ffd-ac43-1cd1e97722c6",
+  "temporarySourceRemoved": true
+}
