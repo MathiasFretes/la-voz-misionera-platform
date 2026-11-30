@@ -466,7 +466,7 @@ try {
       isActive: () => active,
       request: async (path, init) => {
         if (offline) throw new Error('Offline QA')
-        if (init.method === 'POST') {
+        if (path === '/api/data/rpc/save_worship_arrangements') {
           const pending = JSON.parse([...journalValues.values()][0]).pending
           assert.equal(JSON.parse(init.body).p_operation_id, pending.id)
         }
