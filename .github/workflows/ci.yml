@@ -61,6 +61,16 @@ jobs:
         with:
           name: offline-service-administration-qa
           path: test-results/offline-service-ui/
+      - name: Arrangement catalog and conflict resolution browser gate (local fixture API)
+        run: |
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 5194 --strictPort &
+          node scripts/verify-arrangements-ui.mjs
+      - name: Upload arrangement UI evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arrangement-administration-qa
+          path: test-results/arrangements-ui/
       - run: npm run test:planning-journal
       - name: Official suite integration and native activation modes (isolated Docker PostgreSQL)
         run: sh suite-api/test/run-isolated.sh
