@@ -403,6 +403,9 @@ export async function verifyWorshipWorkspace({
   checks.push(
     'Explicit legacy draft preview/replacement preserved source bytes, local notes and transposed snapshot across reload without sending or changing the approved server proposal',
   )
+  await page
+    .getByText('Recordar entrada suave', { exact: true })
+    .scrollIntoViewIfNeeded()
   await page.screenshot({
     path: join(output, 'recovered-draft-mobile.png'),
     fullPage: true,
