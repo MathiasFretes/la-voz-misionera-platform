@@ -68,9 +68,21 @@ const inQa = (command) =>
   )
 const archive = join(output, 'source.tar')
 assert.match(remote, /^\/tmp\/lvm-arrangement-browser-qa-[a-f0-9-]{36}$/)
-execFileSync('tar', ['-cf', archive, '--exclude=node_modules', 'suite-api'], {
-  cwd: root,
-})
+assert.equal(
+  execFileSync('git', ['status', '--porcelain', '--', 'suite-api'], {
+    cwd: root,
+    encoding: 'utf8',
+  }).trim(),
+  '',
+  'Commit API sources before QA',
+)
+execFileSync(
+  'git',
+  ['archive', '--format=tar', '-o', archive, 'HEAD', 'suite-api'],
+  {
+    cwd: root,
+  },
+)
 const archiveSha256 = createHash('sha256')
   .update(await readFile(archive))
   .digest('hex')

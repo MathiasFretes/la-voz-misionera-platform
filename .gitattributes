@@ -1,1 +1,2 @@
 suite-api/test/run-isolated.sh text eol=lf
+suite-api/test/arrangements-browser-qa.sh text eol=lf
