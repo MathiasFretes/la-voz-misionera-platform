@@ -372,6 +372,80 @@ try {
       ),
       approved,
     )
+    const plain = {
+      ...globalThis.structuredClone(versionOne.snapshot),
+      songId: 'legacy-without-arrangement',
+      title: 'Canción común de QA',
+    }
+    const mixed = client.arrangementSelectionCommand({
+      ...input,
+      operationId: randomUUID(),
+      revision: prepared.revision,
+      selections: [
+        { song: plain, key: 'G' },
+        { version: versionThree, key: 'A' },
+        { song: plain, key: 'A' },
+        { version: versionOne, key: 'G' },
+      ],
+    })
+    const mixedBody = JSON.parse(mixed.init.body)
+    const invalid = globalThis.structuredClone(mixedBody)
+    invalid.p_selections[2].song.sections[0].lines[0].chords[0].index = 99999
+    assert.equal(
+      (await rpc('save_worship_arrangements', musician, invalid)).status,
+      400,
+    )
+    const ambiguous = globalThis.structuredClone(mixedBody)
+    ambiguous.p_selections[0].arrangementId = arrangement
+    assert.equal(
+      (await rpc('save_worship_arrangements', musician, ambiguous)).status,
+      400,
+    )
+    assert.equal(
+      (await rpc('save_worship_arrangements', outsider, mixedBody)).status,
+      403,
+    )
+    const mixedSaved = ok(
+      await rpc('save_worship_arrangements', musician, mixedBody),
+    )
+    assert.equal(mixedSaved.revision, prepared.revision + 1)
+    assert.deepEqual(mixedSaved.plan.songs, mixed.expectedSongs)
+    assert.deepEqual(
+      ok(await rpc('save_worship_arrangements', musician, mixedBody)),
+      mixedSaved,
+    )
+    assert.equal(
+      (
+        await rpc('save_worship_arrangements', musician, {
+          ...mixedBody,
+          p_selections: mixedBody.p_selections.slice().reverse(),
+        })
+      ).status,
+      409,
+    )
+    const mixedProvenance = ok(
+      await rpc('get_worship_arrangement_occurrences', musician, {
+        p_church_id: c,
+        p_service_id: service,
+        p_plan_revision: mixedSaved.revision,
+      }),
+    )
+    assert.deepEqual(
+      mixedProvenance.map((row) => [row.ordinal, row.revision]),
+      [
+        [2, 3],
+        [4, 1],
+      ],
+    )
+    assert.deepEqual(
+      ok(await request(`churches/${c}/services`, admin, undefined, 'GET')).find(
+        (record) => record.id === service,
+      ),
+      approved,
+    )
+    console.log(
+      'PASS mixed Worship occurrences: exact order, sparse verified provenance, unchanged plain snapshots, atomic validation, replay, UUID reuse rejection and permissions',
+    )
     active = false
     await assert.rejects(catalogClient.list(), /scope/)
     console.log(

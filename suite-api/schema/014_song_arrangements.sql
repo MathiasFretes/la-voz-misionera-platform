@@ -54,7 +54,7 @@ BEGIN
 END $$;
 CREATE FUNCTION private.validate_arrangement_document(d jsonb,source_id uuid) RETURNS void
 LANGUAGE plpgsql IMMUTABLE SET search_path='' AS $$
-DECLARE song jsonb; section jsonb; line jsonb; chord jsonb; link jsonb; position jsonb;
+DECLARE song jsonb; link jsonb;
 BEGIN
  IF NOT private.arrangement_object(d,ARRAY['name','genre','preparation','links','song']) OR octet_length(d::text)>200000 THEN
   RAISE EXCEPTION 'Documento de arreglo inválido' USING ERRCODE='22023'; END IF;
@@ -70,8 +70,15 @@ BEGIN
   THEN RAISE EXCEPTION 'Enlace inválido' USING ERRCODE='22023'; END IF;
  END LOOP;
  song:=d->'song';
+ IF song->>'songId' IS DISTINCT FROM source_id::text THEN RAISE EXCEPTION 'Origen de arreglo inválido' USING ERRCODE='22023'; END IF;
+ PERFORM private.validate_arrangement_song(song);
+END $$;
+CREATE FUNCTION private.validate_arrangement_song(song jsonb) RETURNS void
+LANGUAGE plpgsql IMMUTABLE SET search_path='' AS $$
+DECLARE section jsonb; line jsonb; chord jsonb; position jsonb;
+BEGIN
  IF NOT private.arrangement_object(song,ARRAY['songId','title','key','arrangement','sections']) THEN RAISE EXCEPTION 'Canción de arreglo inválida' USING ERRCODE='22023'; END IF;
- IF song->>'songId' IS DISTINCT FROM source_id::text OR jsonb_typeof(song->'title') IS DISTINCT FROM 'string'
+ IF jsonb_typeof(song->'songId') IS DISTINCT FROM 'string' OR char_length(btrim(song->>'songId')) NOT BETWEEN 1 AND 200 OR jsonb_typeof(song->'title') IS DISTINCT FROM 'string'
   OR char_length(btrim(song->>'title')) NOT BETWEEN 1 AND 300 OR jsonb_typeof(song->'key') IS DISTINCT FROM 'string'
   OR (song->>'key') !~ '^(C|C#|Db|D|D#|Eb|E|F|F#|Gb|G|G#|Ab|A|A#|Bb|B)m?$'
   OR jsonb_typeof(song->'arrangement') IS DISTINCT FROM 'array' OR jsonb_typeof(song->'sections') IS DISTINCT FROM 'array'
@@ -222,6 +229,10 @@ BEGIN
  END IF;
  context:=public.get_worship_exchange(p_church_id,p_service_id)->'context';
  FOR selection IN SELECT value FROM jsonb_array_elements(p_selections) LOOP
+  IF private.arrangement_object(selection,ARRAY['song']) THEN
+   PERFORM private.validate_arrangement_song(selection->'song');
+   songs:=songs||jsonb_build_array(selection->'song');
+  ELSE
   IF NOT private.arrangement_object(selection,ARRAY['arrangementId','revision','key']) THEN RAISE EXCEPTION 'Selección inválida' USING ERRCODE='22023'; END IF;
   IF jsonb_typeof(selection->'arrangementId') IS DISTINCT FROM 'string' OR (selection->>'arrangementId') !~ '^[a-f0-9-]{36}$'
    OR jsonb_typeof(selection->'revision') IS DISTINCT FROM 'number' OR (selection->>'revision') !~ '^[1-9][0-9]{0,8}$'
@@ -231,6 +242,7 @@ BEGIN
    WHERE a.id=version_id AND a.church_id=p_church_id AND a.annex_id=binding.annex_id AND v.revision=version_revision;
   IF NOT FOUND THEN RAISE EXCEPTION 'Versión de arreglo no disponible en este anexo' USING ERRCODE='PT404'; END IF;
   songs:=songs||jsonb_build_array(private.arrangement_song_in_key(doc->'song',selection->>'key'));
+  END IF;
   IF octet_length(songs::text)>200000 THEN RAISE EXCEPTION 'El repertorio excede el tamaño permitido' USING ERRCODE='22023'; END IF;
  END LOOP;
  plan:=jsonb_build_object('schemaVersion','0.1','serviceId',p_service_id,'setlistId',context->>'setlistId','name',context->>'name','songs',songs);
@@ -238,6 +250,7 @@ BEGIN
  result:=public.save_worship_plan(p_church_id,p_service_id,plan,p_expected_revision,p_service_revision,p_operation_id);
  FOR selection IN SELECT value FROM jsonb_array_elements(p_selections) LOOP
   ordinal:=ordinal+1;
+  IF selection ? 'song' THEN CONTINUE; END IF;
   INSERT INTO private.worship_arrangement_occurrences(church_id,service_id,plan_revision,ordinal,arrangement_id,arrangement_revision)
    VALUES(p_church_id,p_service_id,(result->>'revision')::integer,ordinal,(selection->>'arrangementId')::uuid,(selection->>'revision')::integer);
  END LOOP;
@@ -252,7 +265,7 @@ BEGIN
  FROM private.worship_arrangement_occurrences o WHERE o.church_id=p_church_id AND o.service_id=p_service_id AND o.plan_revision=p_plan_revision ORDER BY o.ordinal;
 END $$;
 
-REVOKE ALL ON FUNCTION private.can_access_arrangements(uuid,uuid,boolean),private.arrangement_object(jsonb,text[]),private.arrangement_utf16_boundary(text,integer),private.validate_arrangement_document(jsonb,uuid),private.keep_arrangement_history(),private.transpose_arrangement_chord(text,integer,boolean),private.arrangement_song_in_key(jsonb,text) FROM PUBLIC,lvm_user,lvm_anon,lvm_api;
+REVOKE ALL ON FUNCTION private.can_access_arrangements(uuid,uuid,boolean),private.arrangement_object(jsonb,text[]),private.arrangement_utf16_boundary(text,integer),private.validate_arrangement_document(jsonb,uuid),private.validate_arrangement_song(jsonb),private.keep_arrangement_history(),private.transpose_arrangement_chord(text,integer,boolean),private.arrangement_song_in_key(jsonb,text) FROM PUBLIC,lvm_user,lvm_anon,lvm_api;
 REVOKE ALL ON FUNCTION public.list_song_arrangements(uuid,uuid),public.get_song_arrangement_versions(uuid,uuid,uuid),public.save_song_arrangement(uuid,uuid,uuid,uuid,jsonb,integer,uuid),public.save_worship_arrangements(uuid,text,jsonb,integer,integer,uuid),public.get_worship_arrangement_occurrences(uuid,text,integer) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.list_song_arrangements(uuid,uuid),public.get_song_arrangement_versions(uuid,uuid,uuid),public.save_song_arrangement(uuid,uuid,uuid,uuid,jsonb,integer,uuid),public.save_worship_arrangements(uuid,text,jsonb,integer,integer,uuid),public.get_worship_arrangement_occurrences(uuid,text,integer) TO lvm_user;
 INSERT INTO private.migrations(version) VALUES('014_song_arrangements');

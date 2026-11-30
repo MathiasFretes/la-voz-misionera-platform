@@ -13,6 +13,7 @@ DROP FUNCTION public.list_song_arrangements(uuid,uuid);
 DROP FUNCTION private.arrangement_song_in_key(jsonb,text);
 DROP FUNCTION private.transpose_arrangement_chord(text,integer,boolean);
 DROP FUNCTION private.validate_arrangement_document(jsonb,uuid);
+DROP FUNCTION private.validate_arrangement_song(jsonb);
 DROP FUNCTION private.arrangement_utf16_boundary(text,integer);
 DROP FUNCTION private.arrangement_object(jsonb,text[]);
 DROP FUNCTION private.can_access_arrangements(uuid,uuid,boolean);
