@@ -16,7 +16,7 @@ El alcance completo está conservado en [el plan acordado](plan-maestro-2026-11-
 
 ## Próxima acción y límites
 
-El candidato del paquete completo en Expo se trabaja en Worship `claude/native-service-packages-20261130`. Reutiliza el núcleo compartido, agrega archivos locales con commit por renombrado y lector por cuenta/iglesia/anexo/culto. TypeScript, paridad de idiomas y 962 pruebas móviles pasaron; las exportaciones Android/iOS pasaron en ejecución serial. Eso no acredita instalación ni un gate físico. ADB no detectó un teléfono en esta sesión.
+El candidato del paquete completo en Expo se trabaja en Worship `claude/native-service-packages-20261130`. Reutiliza el núcleo compartido, agrega archivos locales con commit por renombrado y lector por cuenta/iglesia/anexo/culto. TypeScript, paridad de idiomas y 963 pruebas móviles pasaron; las exportaciones Android/iOS pasaron en ejecución serial. Eso no acredita instalación ni un gate físico. ADB no detectó un teléfono en esta sesión; el propietario indicó dejar la prueba física pendiente por ahora.
 
 La evidencia del recorrido Web → Presenter está en [el informe de aceptación](qa/phase1-connected-2026-11-30.md). Los [SHA servidos por HTTPS](qa/phase1-connected-2026-11-30/deployed-shas.json) siguen siendo Service `406fa3f1` y Worship `3dc0845a`. La autenticación nativa productiva permanece desactivada; el nuevo candidato Expo requiere un entorno QA HTTPS separado con su activación explícita.
 
