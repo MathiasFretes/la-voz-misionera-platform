@@ -16,6 +16,7 @@ export async function verifyWorshipWorkspace({
   published,
   output,
   checks,
+  restartBrowserOffline,
 }) {
   await context.addInitScript(() =>
     globalThis.localStorage.setItem('lvm.uiLanguage', 'es'),
@@ -183,6 +184,26 @@ export async function verifyWorshipWorkspace({
   assert.equal(queued.draft.entries[0].arrangement.revision, 1)
   assert.equal(queued.draft.entries[2].toKey, 'D')
   assert.ok(queued.generation > before.generation)
+  ;({ page, context } = await restartBrowserOffline())
+  await expect(page.getByRole('combobox')).toHaveCount(3)
+  await expect(page.getByRole('combobox').nth(1)).toHaveValue('A')
+  await expect(page.getByRole('combobox').nth(2)).toHaveValue('D')
+  await expect(
+    page.getByRole('button', { name: 'Cancelar envío pendiente', exact: true }),
+  ).toBeVisible()
+  const recoveredQueue = await page.evaluate(() =>
+    JSON.parse(
+      globalThis.localStorage.getItem(
+        Object.keys(globalThis.localStorage).find((key) =>
+          key.startsWith('lvm.worship.connected.v1:'),
+        ),
+      ),
+    ),
+  )
+  assert.deepEqual(recoveredQueue, queued)
+  checks.push(
+    'Full Chromium shutdown/relaunch with the same QA profile restored the HttpOnly session, offline shell and exact pending UUID/generation/arrangement snapshots before reconnecting',
+  )
   await context.setOffline(false)
   await expect(
     page.getByRole('button', { name: 'Cancelar envío pendiente', exact: true }),
@@ -403,6 +424,32 @@ export async function verifyWorshipWorkspace({
   checks.push(
     'Explicit legacy draft preview/replacement preserved source bytes, local notes and transposed snapshot across reload without sending or changing the approved server proposal',
   )
+  ;({ page, context } = await restartBrowserOffline())
+  await expect(page.getByRole('combobox')).toHaveValue('A')
+  await expect(
+    page.getByText('Recordar entrada suave', { exact: true }),
+  ).toBeVisible()
+  const afterRestart = await page.evaluate(
+    (key) => ({
+      original: globalThis.localStorage.getItem(key),
+      journal: JSON.parse(
+        globalThis.localStorage.getItem(
+          Object.keys(globalThis.localStorage).find((name) =>
+            name.startsWith('lvm.worship.connected.v1:'),
+          ),
+        ),
+      ),
+    }),
+    legacyKey,
+  )
+  assert.equal(afterRestart.original, legacyRaw)
+  assert.deepEqual(afterRestart.journal, recovered)
+  await context.setOffline(false)
+  assert.deepEqual((await getExchange()).plan, exchange.plan)
+  checks.push(
+    'A second full Chromium restart offline preserved the recovered local draft, private notes and original source bytes without queuing or changing the approved server plan',
+  )
+  await page.setViewportSize({ width: 390, height: 844 })
   await page
     .getByText('Recordar entrada suave', { exact: true })
     .scrollIntoViewIfNeeded()

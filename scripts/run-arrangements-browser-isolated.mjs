@@ -4,7 +4,7 @@ import process from 'node:process'
 import { setTimeout } from 'node:timers'
 import { execFileSync, spawn } from 'node:child_process'
 import { randomUUID, createHash } from 'node:crypto'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile, rm } from 'node:fs/promises'
 import { createServer as httpsServer } from 'node:https'
 import { request as httpRequest } from 'node:http'
 import { createServer as netServer } from 'node:net'
@@ -39,6 +39,9 @@ const output = join(
   id,
 )
 const origin = 'https://lvm-qa.invalid:5195'
+const browserProfile = join(output, 'browser-profile')
+let browserRestarts = 0,
+  browserProfileRemoved = false
 const openssl =
   process.platform === 'win32'
     ? 'C:/Program Files/Git/usr/bin/openssl.exe'
@@ -259,21 +262,65 @@ try {
     server.once('error', reject)
     server.listen(5195, '127.0.0.1', resolveReady)
   })
-  browser = await chromium.launch({
+  const launchOptions = {
     headless: true,
     args: [
       '--host-resolver-rules=MAP lvm-qa.invalid 127.0.0.1',
       '--no-proxy-server',
       `--ignore-certificate-errors-spki-list=${qaCertificateSpki}`,
     ],
-  })
+  }
   // Trust exception applies only to this self-signed, one-day QA origin.
-  const context = await browser.newContext({
+  const contextOptions = {
     ignoreHTTPSErrors: true,
     viewport: { width: 1440, height: 1000 },
-  })
-  const page = await context.newPage()
+  }
+  async function launchPersistent(offline) {
+    const next = await chromium.launchPersistentContext(browserProfile, {
+      ...launchOptions,
+      ...contextOptions,
+    })
+    browser = next.browser()
+    assert.ok(browser?.isConnected())
+    await next.setOffline(offline)
+    return next
+  }
+  let context
+  if (worshipMode) context = await launchPersistent(false)
+  else {
+    browser = await chromium.launch(launchOptions)
+    context = await browser.newContext(contextOptions)
+  }
+  let page = await context.newPage()
   page.on('pageerror', (error) => errors.push(error.message))
+  async function restartBrowserOffline() {
+    assert.ok(worshipMode)
+    const url = page.url()
+    assert.ok(url.startsWith(origin + '/'))
+    const previous = browser
+    const session = (await context.cookies(origin)).find(
+      (cookie) => cookie.name === '__Host-lvm_session',
+    )
+    assert.ok(session?.httpOnly && session.secure)
+    await context.close()
+    assert.equal(previous.isConnected(), false, 'Previous Chromium must exit')
+    context = await launchPersistent(true)
+    assert.notEqual(browser, previous)
+    const restored = (await context.cookies(origin)).find(
+      (cookie) => cookie.name === '__Host-lvm_session',
+    )
+    assert.ok(restored?.httpOnly && restored.secure)
+    assert.equal(
+      restored.value,
+      session.value,
+      'Session survives without injection',
+    )
+    page = await context.newPage()
+    page.on('pageerror', (error) => errors.push(error.message))
+    await page.goto(url, { waitUntil: 'domcontentloaded' })
+    browserRestarts++
+    return { page, context }
+  }
   await page.goto(origin)
   // Keep DNS, Secure cookie processing and every authenticated request inside
   // Chromium; Node's APIRequestContext does not use Chromium's QA host mapping.
@@ -375,6 +422,7 @@ try {
       output,
       checks,
       errors,
+      restartBrowserOffline,
     })
     passed = true
   } else {
@@ -628,6 +676,11 @@ try {
   throw error
 } finally {
   if (browser) await browser.close()
+  if (worshipMode) {
+    assert.equal(resolve(browserProfile), resolve(output, 'browser-profile'))
+    await rm(browserProfile, { recursive: true, force: true })
+    browserProfileRemoved = true
+  }
   if (server) await new Promise((resolveClosed) => server.close(resolveClosed))
   if (tunnel) tunnel.kill()
   if (created) {
@@ -660,6 +713,8 @@ try {
         productionAccess: false,
         nativeAuthEnabled: false,
         qaClusterRemoved: cleaned,
+        browserRestarts,
+        browserProfileRemoved,
         metadata,
         errors,
       },
