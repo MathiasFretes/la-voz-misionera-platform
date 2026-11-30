@@ -1,0 +1,9 @@
+{
+  "pendingUuidRetained": true,
+  "httpConflict": 409,
+  "proposalRevision": 2,
+  "serviceRevision": 3,
+  "itemKinds": ["SONG", "SERMON", "SCRIPTURE", "ANNOUNCEMENT", "SONG", "SONG"],
+  "manualItemsPreserved": 4,
+  "repeatedKeys": ["G", "A"]
+}

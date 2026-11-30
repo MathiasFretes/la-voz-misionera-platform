@@ -1,0 +1,6 @@
+{
+  "name": "Culto offline QA temporal",
+  "itemKinds": ["SONG", "SERMON", "SCRIPTURE", "ANNOUNCEMENT", "SONG", "SONG"],
+  "itemCount": 6,
+  "uniqueIds": true
+}
