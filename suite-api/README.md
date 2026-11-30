@@ -1,5 +1,20 @@
 # API compartida de LVM
 
+## Candidato de arreglos por anexo — migración 014
+
+La rama de desarrollo añade `list_song_arrangements`, `get_song_arrangement_versions`,
+`save_song_arrangement`, `save_worship_arrangements` y `get_worship_arrangement_occurrences`
+como RPC autenticadas. Los documentos de versiones son inmutables; las propuestas
+guardan snapshots por aparición y las referencias de procedencia permanecen privadas.
+No requiere cambios en Service 0.1 ni habilitar autenticación nativa productiva.
+
+Consultar [modelo, límites y evidencia QA](../docs/qa/arrangement-versions-2026-11-30.md).
+`sh suite-api/test/run-arrangements-isolated.sh` ejecuta el gate SQL en un contenedor
+propio sin red/puertos/volúmenes persistentes. `sh suite-api/test/run-isolated.sh`
+incluye además la integración HTTP, concurrencia y revocación. Ningún comando recibe
+una URL de base externa ni aplica migraciones a producción. La reversión 014 se niega
+si ya existen versiones, procedencia u operaciones; conserva los datos.
+
 Autenticación y datos para LVM Web Pública, LVM Service y la web de LVM Worship. Se ejecuta en Docker junto con PostgreSQL y PostgREST, detrás de Caddy. **LVM Service es el panel administrativo**; Worship consume canciones, repertorios y sesiones de música. El API de planificación anterior en `backend/` sigue separado y no se expone sin autenticación por este despliegue.
 
 La infraestructura y configuración están documentadas en `LVM Worship/infra/vps/README.md`. Los secretos se generan solamente en el VPS; `server.mjs` los lee de `/run/secrets`. Las migraciones `schema/*.sql` son exclusivas de la base nueva. No ejecutar los scripts históricos de Supabase ni hacer una restauración encima de datos reales sin revisión. Un rollback de este cambio se hace restaurando un dump en otra base y validándolo, no borrando tablas en producción.
@@ -116,7 +131,7 @@ sh suite-api/test/run-isolated.sh
 ```
 
 El runner crea un proyecto Compose aleatorio con PostgreSQL tmpfs, red interna sin
-puertos publicados, secretos independientes y migraciones 001–012 (omite down).
+puertos publicados, secretos independientes y las migraciones vigentes de `schema/*.sql` (omite down).
 Ejecuta el archivo oficial contra API sin flag, con `0` y con `1`; luego identidad
 y el gate nativo. Ese gate emite un token en modo activo y comprueba que el mismo
 token no permite leer/escribir datos privados en las APIs apagadas; también prueba

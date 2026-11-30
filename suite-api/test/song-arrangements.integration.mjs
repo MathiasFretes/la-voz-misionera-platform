@@ -1,0 +1,308 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+import pg from 'pg'
+import { parseWorshipPlan } from '../worship-contract.mjs'
+
+assert.equal(process.env.LVM_ORIGIN, 'https://lvm-qa.invalid')
+assert.equal(
+  process.env.LVM_TEST_URL,
+  'http://api-off:4318',
+  'Only disposable QA is allowed',
+)
+const base = process.env.LVM_TEST_URL
+const pool = new pg.Pool({
+  host: 'postgres',
+  database: 'lvm_worship',
+  user: 'lvm_owner',
+  password: (await readFile('/run/secrets/postgres_password', 'utf8')).trim(),
+})
+const c = randomUUID(),
+  a = randomUUID(),
+  b = randomUUID(),
+  arrangement = randomUUID(),
+  service = `arrangement-${randomUUID()}`
+async function request(path, actor, data, method = 'POST') {
+  const response = await fetch(`${base}/api/${path}`, {
+    method,
+    headers: {
+      Origin: process.env.LVM_ORIGIN,
+      'Content-Type': 'application/json',
+      ...(actor ? { Cookie: actor.cookie, 'X-LVM-Account': actor.id } : {}),
+      'X-LVM-Operation': randomUUID(),
+    },
+    ...(data === undefined ? {} : { body: JSON.stringify(data) }),
+  })
+  return {
+    status: response.status,
+    body: await response.json(),
+    cookie: response.headers.get('set-cookie')?.split(';')[0],
+  }
+}
+const rpc = (name, actor, data) => request(`data/rpc/${name}`, actor, data)
+const ok = (result) => {
+  assert.equal(result.status, 200, JSON.stringify(result))
+  return result.body
+}
+async function signup() {
+  const result = await request('auth/signup', null, {
+    email: `arrangement-${randomUUID()}@example.com`,
+    password: randomUUID(),
+  })
+  assert.equal(result.status, 201)
+  return { id: result.body.user.id, cookie: result.cookie }
+}
+try {
+  const admin = await signup(),
+    musician = await signup(),
+    outsider = await signup()
+  await pool.query("UPDATE public.users SET role='admin' WHERE id=$1", [
+    admin.id,
+  ])
+  ok(
+    await rpc('save_church', admin, {
+      p_id: c,
+      p_name: 'Arrangement QA',
+      p_status: 'active',
+      p_expected_revision: 0,
+    }),
+  )
+  for (const actor of [musician, outsider])
+    ok(
+      await rpc('save_church_membership', admin, {
+        p_church_id: c,
+        p_user_id: actor.id,
+        p_role: 'member',
+        p_status: 'active',
+        p_expected_revision: 0,
+      }),
+    )
+  for (const [id, actor] of [
+    [a, musician],
+    [b, outsider],
+  ]) {
+    ok(
+      await rpc('save_annex', admin, {
+        p_church_id: c,
+        p_id: id,
+        p_name: 'QA',
+        p_status: 'active',
+        p_expected_revision: 0,
+      }),
+    )
+    ok(
+      await rpc('save_annex_membership', admin, {
+        p_church_id: c,
+        p_annex_id: id,
+        p_user_id: actor.id,
+        p_status: 'active',
+        p_expected_revision: 0,
+      }),
+    )
+  }
+  const published = ok(
+    await rpc('mutate_editor_song', admin, {
+      p_operation_id: randomUUID(),
+      p_action: 'save_published',
+      p_song_id: null,
+      p_personal_song_id: null,
+      p_payload: {
+        title: 'Original arrangement QA',
+        default_key: 'G',
+        tags: ['QA'],
+        chordpro_content: '[G/B]Cantamos en comunidad',
+      },
+    }),
+  ).row
+  assert.ok(published.id)
+  const doc = {
+    name: 'Acústico',
+    genre: 'Adoración',
+    preparation: 'new',
+    links: [],
+    song: {
+      songId: published.id,
+      title: published.title,
+      key: 'G',
+      arrangement: [1],
+      sections: [
+        {
+          kind: 'verse',
+          label: 'Estrofa',
+          lines: [
+            {
+              text: 'Cantamos en comunidad',
+              chords: [{ symbol: 'G/B', index: 0 }],
+            },
+          ],
+        },
+      ],
+    },
+  }
+  const create = {
+    p_church_id: c,
+    p_annex_id: a,
+    p_arrangement_id: arrangement,
+    p_source_song_id: published.id,
+    p_document: doc,
+    p_expected_revision: 0,
+    p_operation_id: randomUUID(),
+  }
+  const first = ok(await rpc('save_song_arrangement', admin, create))
+  assert.deepEqual(ok(await rpc('save_song_arrangement', admin, create)), first)
+  assert.equal(
+    (
+      await rpc('save_song_arrangement', musician, {
+        ...create,
+        p_expected_revision: 1,
+        p_operation_id: randomUUID(),
+      })
+    ).status,
+    403,
+  )
+  assert.equal(
+    (
+      await rpc('list_song_arrangements', outsider, {
+        p_church_id: c,
+        p_annex_id: a,
+      })
+    ).status,
+    403,
+  )
+  assert.equal(
+    ok(
+      await rpc('list_song_arrangements', musician, {
+        p_church_id: c,
+        p_annex_id: a,
+      }),
+    ).length,
+    1,
+  )
+  const record = {
+    id: service,
+    venue: 'QA',
+    worshipAfterItemId: 'welcome',
+    service: {
+      schemaVersion: '0.1',
+      id: service,
+      title: 'Culto QA',
+      startsAt: '2026-12-02T12:00:00Z',
+      setlist: { id: 'set-qa', name: 'QA' },
+      items: [
+        {
+          id: 'welcome',
+          kind: 'ANNOUNCEMENT',
+          announcement: { title: 'Bienvenida', body: 'Manual' },
+        },
+      ],
+    },
+  }
+  ok(await request(`churches/${c}/services/${service}`, admin, record, 'PUT'))
+  ok(
+    await rpc('save_service_offline_settings', admin, {
+      p_church_id: c,
+      p_service_id: service,
+      p_annex_id: a,
+      p_rights: 'original',
+      p_credit: 'Contenido original QA',
+      p_readings: [],
+      p_expected_revision: 0,
+    }),
+  )
+  const submit = {
+    p_church_id: c,
+    p_service_id: service,
+    p_selections: [
+      { arrangementId: arrangement, revision: 1, key: 'G' },
+      { arrangementId: arrangement, revision: 1, key: 'A' },
+    ],
+    p_expected_revision: 0,
+    p_service_revision: 1,
+    p_operation_id: randomUUID(),
+  }
+  const proposal = ok(await rpc('save_worship_arrangements', musician, submit))
+  parseWorshipPlan(proposal.plan)
+  assert.equal(
+    proposal.plan.songs[1].sections[0].lines[0].chords[0].symbol,
+    'A/C#',
+  )
+  assert.deepEqual(
+    ok(await rpc('save_worship_arrangements', musician, submit)),
+    proposal,
+  )
+  const approved = ok(
+    await request(`churches/${c}/services/${service}/worship/apply`, admin, {
+      revision: 1,
+      serviceRevision: 1,
+    }),
+  )
+  assert.equal(approved.service.items.length, 3)
+  assert.deepEqual(approved.service.items[0], record.service.items[0])
+  const competing = await Promise.all(
+    ['Uno', 'Dos'].map((name) =>
+      rpc('save_song_arrangement', admin, {
+        ...create,
+        p_expected_revision: 1,
+        p_document: { ...doc, name },
+        p_operation_id: randomUUID(),
+      }),
+    ),
+  )
+  assert.deepEqual(competing.map((result) => result.status).sort(), [200, 409])
+  const history = ok(
+    await rpc('get_song_arrangement_versions', musician, {
+      p_church_id: c,
+      p_annex_id: a,
+      p_arrangement_id: arrangement,
+    }),
+  )
+  assert.equal(history.length, 2)
+  assert.deepEqual(
+    history.find((version) => version.revision === 1).document,
+    doc,
+  )
+  const serviceAfter = ok(
+    await request(`churches/${c}/services`, admin, undefined, 'GET'),
+  ).find((record) => record.id === service)
+  assert.deepEqual(serviceAfter, approved)
+  assert.equal(
+    ok(
+      await rpc('get_worship_arrangement_occurrences', musician, {
+        p_church_id: c,
+        p_service_id: service,
+        p_plan_revision: 1,
+      }),
+    ).length,
+    2,
+  )
+  ok(
+    await rpc('save_annex_membership', admin, {
+      p_church_id: c,
+      p_annex_id: a,
+      p_user_id: musician.id,
+      p_status: 'suspended',
+      p_expected_revision: 1,
+    }),
+  )
+  assert.equal(
+    (
+      await rpc('get_song_arrangement_versions', musician, {
+        p_church_id: c,
+        p_annex_id: a,
+        p_arrangement_id: arrangement,
+      })
+    ).status,
+    403,
+  )
+  assert.equal(
+    (await rpc('save_worship_arrangements', musician, submit)).status,
+    403,
+  )
+  console.log(
+    'PASS arrangement HTTP/API/PostgreSQL: publication, scoped catalog, immutable history, two-key occurrences, contract 0.1, apply, real concurrent 409, replay and revocation',
+  )
+} finally {
+  // This test only accepts the ephemeral Docker environment; its entire cluster
+  // is discarded by run-isolated.sh. Never delete immutable history piecemeal.
+  await pool.end()
+}

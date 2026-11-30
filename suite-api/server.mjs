@@ -64,6 +64,11 @@ const functions = new Set([
   'save_annex_membership',
   'get_service_offline_settings',
   'save_service_offline_settings',
+  'list_song_arrangements',
+  'get_song_arrangement_versions',
+  'save_song_arrangement',
+  'save_worship_arrangements',
+  'get_worship_arrangement_occurrences',
 ])
 
 function reply(res, status, body, headers = {}) {
