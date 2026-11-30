@@ -1,0 +1,10 @@
+{
+  "runId": "2063dfd9-88ce-4b99-93ae-65057fd09a8c",
+  "commit": "e420ebc7499e33cb0cd15e037c4778969034e839",
+  "clientCommit": "b73e52fbc72378bfcf309abddbaba5ef8a5b148e",
+  "clientSourceSha256": "2bf0c317d5cb291fe924caa6f212734c75eb1c09030aafbc6dd0e8866efeb88d",
+  "passed": true,
+  "productionAccess": false,
+  "qaRoot": "/tmp/lvm-arrangement-client-qa-2063dfd9-88ce-4b99-93ae-65057fd09a8c",
+  "temporarySourceRemoved": true
+}
