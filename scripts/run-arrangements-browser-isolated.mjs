@@ -11,11 +11,33 @@ import { createServer as netServer } from 'node:net'
 import { dirname, resolve, join, extname } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 import { chromium, expect } from '@playwright/test'
+import { verifyWorshipWorkspace } from './verify-worship-workspace-real.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const worshipMode = process.argv.includes('--worship')
+const uiRoot = worshipMode ? resolve(root, '../LVM Worship/apps/web') : root
+const uiRepository = worshipMode ? resolve(root, '../LVM Worship') : root
+assert.equal(
+  execFileSync('git', ['status', '--porcelain'], {
+    cwd: uiRepository,
+    encoding: 'utf8',
+  }).trim(),
+  '',
+  'Commit the UI candidate before real browser QA',
+)
+const uiCommit = execFileSync('git', ['rev-parse', 'HEAD'], {
+  cwd: uiRepository,
+  encoding: 'utf8',
+}).trim()
 const id = randomUUID(),
   remote = `/tmp/lvm-arrangement-browser-qa-${id}`
-const output = join(root, 'test-results/arrangements-real', id)
+const output = join(
+  root,
+  worshipMode
+    ? 'test-results/worship-workspace-real'
+    : 'test-results/arrangements-real',
+  id,
+)
 const origin = 'https://lvm-qa.invalid:5195'
 const openssl =
   process.platform === 'win32'
@@ -53,7 +75,7 @@ const archiveSha256 = createHash('sha256')
   .update(await readFile(archive))
   .digest('hex')
 const uiIndexSha256 = createHash('sha256')
-  .update(await readFile(join(root, 'dist/index.html')))
+  .update(await readFile(join(uiRoot, 'dist/index.html')))
   .digest('hex')
 const sourceCommit = execFileSync('git', ['rev-parse', 'HEAD'], {
   cwd: root,
@@ -171,7 +193,7 @@ try {
         const pathname = decodeURIComponent(
           new URL(incoming.url, origin).pathname,
         )
-        const dist = resolve(root, 'dist'),
+        const dist = resolve(uiRoot, 'dist'),
           requested = resolve(dist, '.' + pathname)
         assert.ok(
           requested === dist ||
@@ -313,213 +335,233 @@ try {
       },
     })
   ).row
-  await page.goto(`${origin}/arrangements?churchId=${church}`)
-  await page.getByLabel('Anexo', { exact: true }).selectOption(annex)
-  await page
-    .getByRole('textbox', { name: 'Buscar canción por título', exact: true })
-    .fill('Original LVM QA real')
-  await page
-    .getByRole('button', {
-      name: 'Crear arreglo de Original LVM QA real',
-      exact: true,
+  if (worshipMode) {
+    await verifyWorshipWorkspace({
+      page,
+      context,
+      origin,
+      api,
+      rpc,
+      account,
+      church,
+      annex,
+      published,
+      output,
+      checks,
+      errors,
     })
-    .click()
-  await page
-    .getByRole('textbox', { name: 'Nombre del arreglo', exact: true })
-    .fill('Acústico real')
-  await page
-    .getByRole('textbox', { name: 'Letra y acordes', exact: true })
-    .fill('# Estrofa\n[G/B]Cantamos en comunidad')
-  await page
-    .getByRole('button', { name: 'Guardar nueva versión', exact: true })
-    .click()
-  await expect(
-    page.getByText('Nueva versión guardada.', { exact: false }),
-  ).toBeVisible()
-  let catalog = await rpc('list_song_arrangements', {
-    p_church_id: church,
-    p_annex_id: annex,
-  })
-  assert.equal(catalog.length, 1)
-  assert.equal(catalog[0].revision, 1)
-  assert.equal(catalog[0].document.song.songId, published.id)
-  checks.push('Browser created revision 1 through real HTTPS API/PostgreSQL')
-  const arrangement = catalog[0],
-    serviceId = 'qa-' + randomUUID()
-  const record = {
-    id: serviceId,
-    venue: 'QA',
-    worshipAfterItemId: 'manual',
-    service: {
-      schemaVersion: '0.1',
+    passed = true
+  } else {
+    await page.goto(`${origin}/arrangements?churchId=${church}`)
+    await page.getByLabel('Anexo', { exact: true }).selectOption(annex)
+    await page
+      .getByRole('textbox', { name: 'Buscar canción por título', exact: true })
+      .fill('Original LVM QA real')
+    await page
+      .getByRole('button', {
+        name: 'Crear arreglo de Original LVM QA real',
+        exact: true,
+      })
+      .click()
+    await page
+      .getByRole('textbox', { name: 'Nombre del arreglo', exact: true })
+      .fill('Acústico real')
+    await page
+      .getByRole('textbox', { name: 'Letra y acordes', exact: true })
+      .fill('# Estrofa\n[G/B]Cantamos en comunidad')
+    await page
+      .getByRole('button', { name: 'Guardar nueva versión', exact: true })
+      .click()
+    await expect(
+      page.getByText('Nueva versión guardada.', { exact: false }),
+    ).toBeVisible()
+    let catalog = await rpc('list_song_arrangements', {
+      p_church_id: church,
+      p_annex_id: annex,
+    })
+    assert.equal(catalog.length, 1)
+    assert.equal(catalog[0].revision, 1)
+    assert.equal(catalog[0].document.song.songId, published.id)
+    checks.push('Browser created revision 1 through real HTTPS API/PostgreSQL')
+    const arrangement = catalog[0],
+      serviceId = 'qa-' + randomUUID()
+    const record = {
       id: serviceId,
-      title: 'Culto original QA',
-      startsAt: '2026-12-02T12:00:00Z',
-      setlist: { id: 'qa-set', name: 'QA' },
-      items: [
-        {
-          id: 'manual',
-          kind: 'ANNOUNCEMENT',
-          announcement: { title: 'Manual', body: 'Conservar' },
+      venue: 'QA',
+      worshipAfterItemId: 'manual',
+      service: {
+        schemaVersion: '0.1',
+        id: serviceId,
+        title: 'Culto original QA',
+        startsAt: '2026-12-02T12:00:00Z',
+        setlist: { id: 'qa-set', name: 'QA' },
+        items: [
+          {
+            id: 'manual',
+            kind: 'ANNOUNCEMENT',
+            announcement: { title: 'Manual', body: 'Conservar' },
+          },
+        ],
+      },
+    }
+    const savedService = await api.put(
+      `${origin}/api/churches/${church}/services/${serviceId}`,
+      {
+        headers: {
+          Origin: origin,
+          'X-LVM-Account': account,
+          'X-LVM-Operation': randomUUID(),
         },
-      ],
-    },
-  }
-  const savedService = await api.put(
-    `${origin}/api/churches/${church}/services/${serviceId}`,
-    {
-      headers: {
-        Origin: origin,
-        'X-LVM-Account': account,
-        'X-LVM-Operation': randomUUID(),
+        data: record,
       },
-      data: record,
-    },
-  )
-  assert.ok(savedService.ok())
-  await rpc('save_service_offline_settings', {
-    p_church_id: church,
-    p_service_id: serviceId,
-    p_annex_id: annex,
-    p_rights: 'original',
-    p_credit: 'Contenido original de QA',
-    p_readings: [],
-    p_expected_revision: 0,
-  })
-  await rpc('save_worship_arrangements', {
-    p_church_id: church,
-    p_service_id: serviceId,
-    p_selections: [
-      { arrangementId: arrangement.id, revision: 1, key: 'G' },
-      { arrangementId: arrangement.id, revision: 1, key: 'A' },
-    ],
-    p_expected_revision: 0,
-    p_service_revision: 1,
-    p_operation_id: randomUUID(),
-  })
-  const apply = await api.post(
-    `${origin}/api/churches/${church}/services/${serviceId}/worship/apply`,
-    {
-      headers: {
-        Origin: origin,
-        'X-LVM-Account': account,
-        'X-LVM-Operation': randomUUID(),
-      },
-      data: { revision: 1, serviceRevision: 1 },
-    },
-  )
-  assert.ok(apply.ok())
-  const approved = await apply.json()
-  await page
-    .getByRole('button', { name: 'Editar Acústico real', exact: true })
-    .click()
-  await page
-    .getByRole('textbox', { name: 'Nombre del arreglo', exact: true })
-    .fill('Mi borrador anterior al conflicto')
-  await page.getByRole('button', { name: 'Cerrar editor', exact: true }).click()
-  await page.reload()
-  await page.getByLabel('Anexo', { exact: true }).selectOption(annex)
-  await page
-    .getByRole('button', { name: 'Editar Acústico real', exact: true })
-    .click()
-  await expect(
-    page.getByRole('textbox', { name: 'Nombre del arreglo', exact: true }),
-  ).toHaveValue('Mi borrador anterior al conflicto')
-  await rpc('save_song_arrangement', {
-    p_church_id: church,
-    p_annex_id: annex,
-    p_arrangement_id: arrangement.id,
-    p_source_song_id: published.id,
-    p_document: { ...arrangement.document, name: 'Revisión concurrente' },
-    p_expected_revision: 1,
-    p_operation_id: randomUUID(),
-  })
-  await page
-    .getByRole('button', { name: 'Guardar nueva versión', exact: true })
-    .click()
-  await expect(page.getByRole('alert')).toContainText('El arreglo cambió')
-  await expect(
-    page.getByRole('textbox', { name: 'Nombre del arreglo', exact: true }),
-  ).toHaveValue('Mi borrador anterior al conflicto')
-  await page.screenshot({
-    path: join(output, 'real-conflict-desktop.png'),
-    fullPage: true,
-  })
-  checks.push(
-    'Browser draft survives reload and a real stale revision returns 409 without overwriting it',
-  )
-  await page
-    .getByRole('button', { name: 'Consultar historial', exact: true })
-    .click()
-  await page
-    .getByText('Versión 1 · Acústico real · Nueva', { exact: true })
-    .click()
-  await page
-    .getByRole('button', {
-      name: 'Preparar revisión desde versión 1',
-      exact: true,
+    )
+    assert.ok(savedService.ok())
+    await rpc('save_service_offline_settings', {
+      p_church_id: church,
+      p_service_id: serviceId,
+      p_annex_id: annex,
+      p_rights: 'original',
+      p_credit: 'Contenido original de QA',
+      p_readings: [],
+      p_expected_revision: 0,
     })
-    .click()
-  await page
-    .getByRole('textbox', { name: 'Nombre del arreglo', exact: true })
-    .fill('Revisión resuelta en navegador')
-  await page
-    .getByLabel('Preparación', { exact: true })
-    .selectOption('rehearsed')
-  await page
-    .getByRole('button', { name: 'Guardar nueva versión', exact: true })
-    .click()
-  await expect(
-    page.getByText('Nueva versión guardada.', { exact: false }),
-  ).toBeVisible()
-  const versions = await rpc('get_song_arrangement_versions', {
-    p_church_id: church,
-    p_annex_id: annex,
-    p_arrangement_id: arrangement.id,
-  })
-  assert.deepEqual(
-    versions.map((version) => version.revision),
-    [3, 2, 1],
-  )
-  assert.equal(versions[0].document.preparation, 'rehearsed')
-  assert.deepEqual(versions[2].document, arrangement.document)
-  const plans = await api.get(`${origin}/api/churches/${church}/services`, {
-    headers: { 'X-LVM-Account': account },
-  })
-  assert.ok(plans.ok())
-  assert.deepEqual(
-    (await plans.json()).find((row) => row.id === serviceId),
-    approved,
-  )
-  assert.equal(approved.service.items[1].song.key, 'G')
-  assert.equal(approved.service.items[2].song.key, 'A')
-  assert.equal(
-    approved.service.items[2].song.sections[0].lines[0].chords[0].symbol,
-    'A/C#',
-  )
-  checks.push(
-    'Explicit historical choice saved revision 3; revisions 1/2 and approved service/manual item remain unchanged',
-  )
-  await page.setViewportSize({ width: 390, height: 844 })
-  await page.screenshot({
-    path: join(output, 'real-catalog-mobile.png'),
-    fullPage: true,
-  })
-  assert.ok(
-    await page.evaluate(
-      () =>
-        globalThis.document.documentElement.scrollWidth <=
-        globalThis.innerWidth,
-    ),
-  )
-  assert.deepEqual(errors, [])
-  assert.ok(
-    metadata.some(
-      (entry) =>
-        entry.path.endsWith('/save_song_arrangement') && entry.status === 409,
-    ),
-  )
-  passed = true
+    await rpc('save_worship_arrangements', {
+      p_church_id: church,
+      p_service_id: serviceId,
+      p_selections: [
+        { arrangementId: arrangement.id, revision: 1, key: 'G' },
+        { arrangementId: arrangement.id, revision: 1, key: 'A' },
+      ],
+      p_expected_revision: 0,
+      p_service_revision: 1,
+      p_operation_id: randomUUID(),
+    })
+    const apply = await api.post(
+      `${origin}/api/churches/${church}/services/${serviceId}/worship/apply`,
+      {
+        headers: {
+          Origin: origin,
+          'X-LVM-Account': account,
+          'X-LVM-Operation': randomUUID(),
+        },
+        data: { revision: 1, serviceRevision: 1 },
+      },
+    )
+    assert.ok(apply.ok())
+    const approved = await apply.json()
+    await page
+      .getByRole('button', { name: 'Editar Acústico real', exact: true })
+      .click()
+    await page
+      .getByRole('textbox', { name: 'Nombre del arreglo', exact: true })
+      .fill('Mi borrador anterior al conflicto')
+    await page
+      .getByRole('button', { name: 'Cerrar editor', exact: true })
+      .click()
+    await page.reload()
+    await page.getByLabel('Anexo', { exact: true }).selectOption(annex)
+    await page
+      .getByRole('button', { name: 'Editar Acústico real', exact: true })
+      .click()
+    await expect(
+      page.getByRole('textbox', { name: 'Nombre del arreglo', exact: true }),
+    ).toHaveValue('Mi borrador anterior al conflicto')
+    await rpc('save_song_arrangement', {
+      p_church_id: church,
+      p_annex_id: annex,
+      p_arrangement_id: arrangement.id,
+      p_source_song_id: published.id,
+      p_document: { ...arrangement.document, name: 'Revisión concurrente' },
+      p_expected_revision: 1,
+      p_operation_id: randomUUID(),
+    })
+    await page
+      .getByRole('button', { name: 'Guardar nueva versión', exact: true })
+      .click()
+    await expect(page.getByRole('alert')).toContainText('El arreglo cambió')
+    await expect(
+      page.getByRole('textbox', { name: 'Nombre del arreglo', exact: true }),
+    ).toHaveValue('Mi borrador anterior al conflicto')
+    await page.screenshot({
+      path: join(output, 'real-conflict-desktop.png'),
+      fullPage: true,
+    })
+    checks.push(
+      'Browser draft survives reload and a real stale revision returns 409 without overwriting it',
+    )
+    await page
+      .getByRole('button', { name: 'Consultar historial', exact: true })
+      .click()
+    await page
+      .getByText('Versión 1 · Acústico real · Nueva', { exact: true })
+      .click()
+    await page
+      .getByRole('button', {
+        name: 'Preparar revisión desde versión 1',
+        exact: true,
+      })
+      .click()
+    await page
+      .getByRole('textbox', { name: 'Nombre del arreglo', exact: true })
+      .fill('Revisión resuelta en navegador')
+    await page
+      .getByLabel('Preparación', { exact: true })
+      .selectOption('rehearsed')
+    await page
+      .getByRole('button', { name: 'Guardar nueva versión', exact: true })
+      .click()
+    await expect(
+      page.getByText('Nueva versión guardada.', { exact: false }),
+    ).toBeVisible()
+    const versions = await rpc('get_song_arrangement_versions', {
+      p_church_id: church,
+      p_annex_id: annex,
+      p_arrangement_id: arrangement.id,
+    })
+    assert.deepEqual(
+      versions.map((version) => version.revision),
+      [3, 2, 1],
+    )
+    assert.equal(versions[0].document.preparation, 'rehearsed')
+    assert.deepEqual(versions[2].document, arrangement.document)
+    const plans = await api.get(`${origin}/api/churches/${church}/services`, {
+      headers: { 'X-LVM-Account': account },
+    })
+    assert.ok(plans.ok())
+    assert.deepEqual(
+      (await plans.json()).find((row) => row.id === serviceId),
+      approved,
+    )
+    assert.equal(approved.service.items[1].song.key, 'G')
+    assert.equal(approved.service.items[2].song.key, 'A')
+    assert.equal(
+      approved.service.items[2].song.sections[0].lines[0].chords[0].symbol,
+      'A/C#',
+    )
+    checks.push(
+      'Explicit historical choice saved revision 3; revisions 1/2 and approved service/manual item remain unchanged',
+    )
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.screenshot({
+      path: join(output, 'real-catalog-mobile.png'),
+      fullPage: true,
+    })
+    assert.ok(
+      await page.evaluate(
+        () =>
+          globalThis.document.documentElement.scrollWidth <=
+          globalThis.innerWidth,
+      ),
+    )
+    assert.deepEqual(errors, [])
+    assert.ok(
+      metadata.some(
+        (entry) =>
+          entry.path.endsWith('/save_song_arrangement') && entry.status === 409,
+      ),
+    )
+    passed = true
+  }
 } catch (error) {
   await writeFile(
     join(output, 'failure.txt'),
@@ -547,6 +589,8 @@ try {
         passed,
         checks,
         sourceCommit,
+        uiCommit,
+        uiMode: worshipMode ? 'worship' : 'service',
         archiveSha256,
         uiIndexSha256,
         realBrowser: true,

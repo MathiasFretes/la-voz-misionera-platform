@@ -1,0 +1,323 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { join } from 'node:path'
+import { expect } from '@playwright/test'
+
+export async function verifyWorshipWorkspace({
+  page,
+  context,
+  origin,
+  api,
+  rpc,
+  account,
+  church,
+  annex,
+  published,
+  output,
+  checks,
+}) {
+  await context.addInitScript(() =>
+    localStorage.setItem('lvm.uiLanguage', 'es'),
+  )
+  const arrangementId = randomUUID(),
+    serviceId = `qa-worship-${randomUUID()}`
+  const document = {
+    name: 'Acústico real',
+    genre: 'Adoración',
+    preparation: 'new',
+    links: [],
+    song: {
+      songId: published.id,
+      title: published.title,
+      key: 'G',
+      arrangement: [1],
+      sections: [
+        {
+          kind: 'verse',
+          label: 'Estrofa',
+          lines: [
+            {
+              text: '😀 [literal] Cantamos en comunidad',
+              chords: [{ symbol: 'G/B', index: 3 }],
+            },
+          ],
+        },
+      ],
+    },
+  }
+  const first = await rpc('save_song_arrangement', {
+    p_church_id: church,
+    p_annex_id: annex,
+    p_arrangement_id: arrangementId,
+    p_source_song_id: published.id,
+    p_document: document,
+    p_expected_revision: 0,
+    p_operation_id: randomUUID(),
+  })
+  assert.equal(first.revision, 1)
+  await rpc('save_song_arrangement', {
+    p_church_id: church,
+    p_annex_id: annex,
+    p_arrangement_id: arrangementId,
+    p_source_song_id: published.id,
+    p_document: {
+      ...document,
+      name: 'Arreglo actual',
+      preparation: 'rehearsed',
+    },
+    p_expected_revision: 1,
+    p_operation_id: randomUUID(),
+  })
+  const record = {
+    id: serviceId,
+    venue: 'QA',
+    worshipAfterItemId: 'manual',
+    service: {
+      schemaVersion: '0.1',
+      id: serviceId,
+      title: 'Culto Worship QA real',
+      startsAt: '2026-12-02T12:00:00Z',
+      setlist: { id: 'qa-set', name: 'QA' },
+      items: [
+        {
+          id: 'manual',
+          kind: 'ANNOUNCEMENT',
+          announcement: { title: 'Manual', body: 'Conservar' },
+        },
+      ],
+    },
+  }
+  const created = await api.put(
+    `${origin}/api/churches/${church}/services/${serviceId}`,
+    {
+      headers: {
+        Origin: origin,
+        'X-LVM-Account': account,
+        'X-LVM-Operation': randomUUID(),
+      },
+      data: record,
+    },
+  )
+  assert.ok(created.ok())
+  await rpc('save_service_offline_settings', {
+    p_church_id: church,
+    p_service_id: serviceId,
+    p_annex_id: annex,
+    p_rights: 'original',
+    p_credit: 'Obra original QA',
+    p_readings: [],
+    p_expected_revision: 0,
+  })
+  const url = `${origin}/setlist?churchId=${church}&serviceId=${serviceId}&annexId=${annex}`
+  await page.goto(url)
+  await expect(
+    page.getByRole('heading', { name: record.service.title }),
+  ).toBeVisible()
+  await page
+    .getByRole('button', { name: 'Cargar arreglos', exact: true })
+    .click()
+  await page
+    .getByRole('button', {
+      name: 'Arreglo actual · Original LVM QA real',
+      exact: true,
+    })
+    .click()
+  await page
+    .getByRole('button', { name: 'Acústico real · versión 1', exact: true })
+    .click()
+  await expect(
+    page.getByText('😀 [literal] Cantamos en comunidad', { exact: true }),
+  ).toBeVisible()
+  await page
+    .getByRole('button', { name: 'Agregar esta versión', exact: true })
+    .click()
+  await expect(page.getByRole('combobox')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Duplicar', exact: true }).click()
+  await expect(page.getByRole('combobox')).toHaveCount(2)
+  await page.getByRole('combobox').nth(1).selectOption('A')
+  await page.getByRole('button', { name: published.title, exact: true }).click()
+  await expect(page.getByRole('combobox')).toHaveCount(3)
+  checks.push(
+    'Real Worship route selected historical version 1 while revision 2 exists, duplicated and transposed it, and added a plain catalog song',
+  )
+  await page
+    .getByRole('button', { name: 'Preparar sin conexión', exact: true })
+    .click()
+  await expect(
+    page.getByText(
+      'Esta pantalla y tu repertorio están preparados para reabrirse sin conexión en este navegador.',
+      { exact: true },
+    ),
+  ).toBeVisible({ timeout: 65000 })
+  const before = await page.evaluate(() =>
+    JSON.parse(
+      localStorage.getItem(
+        Object.keys(localStorage).find((key) =>
+          key.startsWith('lvm.worship.connected.v1:'),
+        ),
+      ),
+    ),
+  )
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByRole('combobox')).toHaveCount(3)
+  await expect(page.getByRole('combobox').nth(1)).toHaveValue('A')
+  await page.getByRole('combobox').nth(2).selectOption('D')
+  await page
+    .getByRole('button', { name: 'Enviar a revisión', exact: true })
+    .click()
+  await expect(
+    page.getByRole('button', { name: 'Cancelar envío pendiente', exact: true }),
+  ).toBeVisible()
+  const queued = await page.evaluate(() =>
+    JSON.parse(
+      localStorage.getItem(
+        Object.keys(localStorage).find((key) =>
+          key.startsWith('lvm.worship.connected.v1:'),
+        ),
+      ),
+    ),
+  )
+  assert.ok(queued.pending)
+  assert.equal(queued.draft.entries[0].arrangement.revision, 1)
+  assert.equal(queued.draft.entries[2].toKey, 'D')
+  assert.ok(queued.generation > before.generation)
+  await context.setOffline(false)
+  await expect(
+    page.getByRole('button', { name: 'Cancelar envío pendiente', exact: true }),
+  ).toHaveCount(0, { timeout: 20000 })
+  let exchange = await rpc('get_worship_exchange', {
+    p_church_id: church,
+    p_service_id: serviceId,
+  })
+  assert.equal(exchange.revision, 1)
+  assert.deepEqual(
+    exchange.plan.songs.map((song) => song.key),
+    ['G', 'A', 'D'],
+  )
+  assert.equal(
+    exchange.plan.songs[1].sections[0].lines[0].chords[0].symbol,
+    'A/C#',
+  )
+  assert.equal(
+    exchange.plan.songs[1].sections[0].lines[0].text,
+    document.song.sections[0].lines[0].text,
+  )
+  let provenance = await rpc('get_worship_arrangement_occurrences', {
+    p_church_id: church,
+    p_service_id: serviceId,
+    p_plan_revision: 1,
+  })
+  assert.deepEqual(
+    provenance.map((row) => [row.ordinal, row.revision]),
+    [
+      [1, 1],
+      [2, 1],
+    ],
+  )
+  checks.push(
+    'Prepared shell reloaded with Chromium offline; pending mixed proposal reconnected to real PostgreSQL with exact historical provenance and keys G/A/D',
+  )
+  await page.getByRole('combobox').nth(0).selectOption('C')
+  // A second authorized writer advances the proposal while this browser keeps its local edit.
+  await rpc('save_worship_arrangements', {
+    p_church_id: church,
+    p_service_id: serviceId,
+    p_selections: [{ arrangementId, revision: 2, key: 'G' }],
+    p_expected_revision: 1,
+    p_service_revision: 1,
+    p_operation_id: randomUUID(),
+  })
+  await page
+    .getByRole('button', { name: 'Enviar a revisión', exact: true })
+    .click()
+  await expect(page.getByRole('alert')).toContainText(
+    'El culto o su anexo cambió',
+  )
+  await expect(page.getByRole('combobox').nth(0)).toHaveValue('C')
+  await page
+    .getByRole('button', { name: 'Cancelar envío pendiente', exact: true })
+    .click()
+  await page
+    .getByRole('button', {
+      name: 'Actualizar contexto de Service',
+      exact: true,
+    })
+    .click()
+  await expect(
+    page.getByRole('button', { name: 'Enviar a revisión', exact: true }),
+  ).toBeEnabled()
+  await page
+    .getByRole('button', { name: 'Enviar a revisión', exact: true })
+    .click()
+  await expect
+    .poll(
+      async () =>
+        (
+          await rpc('get_worship_exchange', {
+            p_church_id: church,
+            p_service_id: serviceId,
+          })
+        ).revision,
+    )
+    .toBe(3)
+  exchange = await rpc('get_worship_exchange', {
+    p_church_id: church,
+    p_service_id: serviceId,
+  })
+  assert.deepEqual(
+    exchange.plan.songs.map((song) => song.key),
+    ['C', 'A', 'D'],
+  )
+  provenance = await rpc('get_worship_arrangement_occurrences', {
+    p_church_id: church,
+    p_service_id: serviceId,
+    p_plan_revision: 3,
+  })
+  assert.deepEqual(
+    provenance.map((row) => row.revision),
+    [1, 1],
+  )
+  checks.push(
+    'A concurrent writer caused HTTP 409; explicit cancellation/context refresh retained local edits and pinned historical versions in revision 3',
+  )
+  const applied = await api.post(
+    `${origin}/api/churches/${church}/services/${serviceId}/worship/apply`,
+    {
+      headers: {
+        Origin: origin,
+        'X-LVM-Account': account,
+        'X-LVM-Operation': randomUUID(),
+      },
+      data: { revision: 3, serviceRevision: 1 },
+    },
+  )
+  assert.ok(applied.ok())
+  const approved = await applied.json()
+  assert.equal(approved.service.items.length, 4)
+  assert.deepEqual(approved.service.items[0], record.service.items[0])
+  assert.deepEqual(
+    approved.service.items.slice(1).map((item) => item.song.key),
+    ['C', 'A', 'D'],
+  )
+  checks.push(
+    'Real Service incorporation retained its manual announcement and applied all three musical occurrences',
+  )
+  await page.screenshot({
+    path: join(output, 'worship-desktop.png'),
+    fullPage: true,
+  })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page
+    .getByRole('searchbox', { name: 'Buscar canciones comunes', exact: true })
+    .scrollIntoViewIfNeeded()
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  )
+  await page.screenshot({
+    path: join(output, 'worship-mobile.png'),
+    fullPage: true,
+  })
+}
