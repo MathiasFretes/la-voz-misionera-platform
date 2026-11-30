@@ -1,6 +1,14 @@
 # Roadmap de La Voz Misionera
 
-**Actualizado:** 2026-11-24 · **Alcance:** LVM Service, LVM Worship, LVM Presenter, LVM Web Pública y LVM Mobile.
+**Actualizado:** 2026-11-30 · **Alcance:** LVM Service, LVM Worship, LVM Presenter, LVM Web Pública y LVM Mobile.
+
+## Avance del plan maestro al 30 de noviembre
+
+Service #27 y Worship #7/#8 se integraron mediante merge commits y CI posterior aprobado. Service/API `406fa3f1dbfe174b8fa7b25eed028f21245a7cfc` y Worship `3dc0845a7b6456f57e3576b3e9b4ccd9e2f211d9` están publicados, con migración 013, respaldo nuevo y restauración aislada verificada. La API nativa productiva permanece desactivada.
+
+La fase 1 Web pasó lectura completa tras reinicio offline, reconexión, reanudación, conflicto HTTP 409 real y resolución explícita. Service incorporó dos apariciones musicales en G/A conservando cuatro elementos manuales; el archivo final se importó, guardó y reabrió sin red en Presenter Windows, mostrando letras en la vista previa. Esto no certifica proyector físico, NDI, OBS ni una distribución firmada. [Evidencia y límites](qa/phase1-connected-2026-11-30.md).
+
+La fase 1 global sigue abierta por el nuevo lector completo de Expo y su gate físico. Las fases siguientes y exclusiones están en [el plan maestro](plan-maestro-2026-11-30.md) y [su seguimiento](plan-maestro-seguimiento.md). Los apartados fechados del 24 de noviembre que siguen se conservan como antecedentes; sus versiones desplegadas y decisiones pendientes describen aquella fecha.
 
 ## Consolidación y revisión del 24 de noviembre
 
