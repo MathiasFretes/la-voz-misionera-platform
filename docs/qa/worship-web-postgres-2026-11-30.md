@@ -1,5 +1,7 @@
 # Worship Web por anexo — navegador, API y PostgreSQL reales
 
+Actualización posterior: el [nuevo repertorio también se importó y reabrió en Presenter real](versioned-repertoire-presenter-2026-11-30.md). Los límites de este informe conservan el alcance de su ejecución original.
+
 Gate aprobado: `9a6f55c7-0743-467c-ae08-9526dedb3875`.
 
 - Service y runner ensayados: `634d3a8b989d96f7aeb1a2f384b1d2b758884ed3`.

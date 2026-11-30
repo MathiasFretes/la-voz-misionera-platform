@@ -1,0 +1,6 @@
+{
+  "name": "Culto Worship QA real",
+  "itemKinds": ["ANNOUNCEMENT", "SONG", "SONG", "SONG"],
+  "itemCount": 4,
+  "uniqueIds": true
+}
