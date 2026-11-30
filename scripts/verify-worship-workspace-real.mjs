@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import { expect } from '@playwright/test'
+import { readFile, writeFile } from 'node:fs/promises'
 
 export async function verifyWorshipWorkspace({
   page,
@@ -273,6 +274,14 @@ export async function verifyWorshipWorkspace({
   checks.push(
     'A concurrent writer caused HTTP 409; explicit cancellation/context refresh retained local edits and pinned historical versions in revision 3',
   )
+  const downloadEvent = page.waitForEvent('download')
+  await page
+    .getByRole('button', { name: 'Descargar WorshipPlan', exact: true })
+    .click()
+  const download = await downloadEvent
+  const planFile = join(output, 'downloaded-worship-plan.json')
+  await download.saveAs(planFile)
+  assert.deepEqual(JSON.parse(await readFile(planFile, 'utf8')), exchange.plan)
   const applied = await api.post(
     `${origin}/api/churches/${church}/services/${serviceId}/worship/apply`,
     {
@@ -286,6 +295,10 @@ export async function verifyWorshipWorkspace({
   )
   assert.ok(applied.ok())
   const approved = await applied.json()
+  await writeFile(
+    join(output, 'complete-service-for-presenter.json'),
+    JSON.stringify(approved.service, null, 2),
+  )
   assert.equal(approved.service.items.length, 4)
   assert.deepEqual(approved.service.items[0], record.service.items[0])
   assert.deepEqual(
