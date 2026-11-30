@@ -1,5 +1,7 @@
 # Repertorio versionado Web → PostgreSQL → Service → Presenter
 
+Actualización posterior: la [recuperación explícita de borradores Web anteriores](legacy-draft-recovery-2026-11-30.md) ya tiene implementación y gate propio. Los límites de este informe conservan el alcance de su ejecución original.
+
 ## Procedencia del archivo
 
 El gate Web real se repitió como `05e71144-21d4-4957-bd79-5af15ee93ba9`, con Service/runner `7d0a567604e26158f6ad04ec744307b45ad94895` y Worship `6f17725020f331847990616a02d0d1f29faa7939`. La compilación funcional de Worship corresponde a `87412f584`; los commits posteriores hasta el candidato citado contienen pruebas/documentación. El [informe Web](versioned-repertoire-presenter-2026-11-30/web-results.json) registra la huella del artefacto y las solicitudes reales.

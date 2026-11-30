@@ -1,0 +1,210 @@
+{
+  "passed": true,
+  "checks": [
+    "Real Worship route selected historical version 1 while revision 2 exists, duplicated and transposed it, and added a plain catalog song",
+    "Prepared shell reloaded with Chromium offline; pending mixed proposal reconnected to real PostgreSQL with exact historical provenance and keys G/A/D",
+    "A concurrent writer caused HTTP 409; explicit cancellation/context refresh retained local edits and pinned historical versions in revision 3",
+    "Real Service incorporation retained its manual announcement and applied all three musical occurrences",
+    "Explicit legacy draft preview/replacement preserved source bytes, local notes and transposed snapshot across reload without sending or changing the approved server proposal"
+  ],
+  "sourceCommit": "f2bea3b8eb0b6334a1952cdf175e3497f8de9ef6",
+  "uiCommit": "3ee2991ea0d92ef41d78c0b893deeb1fd8d7a3cf",
+  "uiMode": "worship",
+  "archiveSha256": "c3765228969107ba7f3da3c4773afef339038b2f2c8d25def1b79ee442d3bfde",
+  "uiIndexSha256": "7776c1ad2f3bc8ad58313556f42657f968f6cc55e7fa6bc79c0218ee5f448f24",
+  "realBrowser": true,
+  "realPostgres": true,
+  "selfSignedQaTls": true,
+  "qaCertificateSpki": "GRiH13ztpeBcBQBmsGcTDFLKbL7MWfXNtJrynSlkkyE=",
+  "productionAccess": false,
+  "nativeAuthEnabled": false,
+  "qaClusterRemoved": true,
+  "metadata": [
+    {
+      "method": "GET",
+      "path": "/api/auth/session",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/data/songs",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/signup",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_church",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_annex",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/mutate_editor_song",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_song_arrangement",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_song_arrangement",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/churches/e40ba743-5d69-4145-a43f-1d7bce3ebdbe/services/qa-worship-6a635323-2a9e-40c2-98df-c9de3de14910",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_service_offline_settings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/session",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/data/users",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/churches/e40ba743-5d69-4145-a43f-1d7bce3ebdbe/services/qa-worship-6a635323-2a9e-40c2-98df-c9de3de14910/worship",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/data/songs",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/get_service_offline_settings",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/list_song_arrangements",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/get_service_offline_settings",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/get_song_arrangement_versions",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/session",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_worship_arrangements",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/data/users",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/churches/e40ba743-5d69-4145-a43f-1d7bce3ebdbe/services/qa-worship-6a635323-2a9e-40c2-98df-c9de3de14910/worship",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/get_worship_arrangement_occurrences",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_worship_arrangements",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_worship_arrangements",
+      "status": 409
+    },
+    {
+      "method": "GET",
+      "path": "/api/churches/e40ba743-5d69-4145-a43f-1d7bce3ebdbe/services/qa-worship-6a635323-2a9e-40c2-98df-c9de3de14910/worship",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/data/songs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/churches/e40ba743-5d69-4145-a43f-1d7bce3ebdbe/services/qa-worship-6a635323-2a9e-40c2-98df-c9de3de14910/worship",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_worship_arrangements",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/churches/e40ba743-5d69-4145-a43f-1d7bce3ebdbe/services/qa-worship-6a635323-2a9e-40c2-98df-c9de3de14910/worship",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/churches/e40ba743-5d69-4145-a43f-1d7bce3ebdbe/services/qa-worship-6a635323-2a9e-40c2-98df-c9de3de14910/worship",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/get_worship_arrangement_occurrences",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/churches/e40ba743-5d69-4145-a43f-1d7bce3ebdbe/services/qa-worship-6a635323-2a9e-40c2-98df-c9de3de14910/worship/apply",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/churches/e40ba743-5d69-4145-a43f-1d7bce3ebdbe/services/qa-worship-6a635323-2a9e-40c2-98df-c9de3de14910/worship",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/session",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/data/songs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/data/users",
+      "status": 200
+    }
+  ],
+  "errors": []
+}
