@@ -1,0 +1,29 @@
+#11 DONE 0.3s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+RUN official integration: api-off
+PASS: auth, one-time activation and revocation, CSRF, role escalation rejection, private data isolation, catalog, nested setlists, stars, session codes and administrator-only public inbox
+RUN official integration: api-disabled
+PASS: auth, one-time activation and revocation, CSRF, role escalation rejection, private data isolation, catalog, nested setlists, stars, session codes and administrator-only public inbox
+RUN official integration: api-on
+PASS: auth, one-time activation and revocation, CSRF, role escalation rejection, private data isolation, catalog, nested setlists, stars, session codes and administrator-only public inbox
+{
+  "passed": 9,
+  "checks": [
+    "Explicit annex assignment and authorized institutional content",
+    "Rollback refuses to erase annex assignments already in use",
+    "Real API/PostgreSQL manifest and all songs/outlines/readings/announcements with SHA-256 and byte counts",
+    "Worship client core against real API/PostgreSQL: interruption, resume, verified resources and valid Presenter Service 0.1 export",
+    "Anonymous, wrong-account, cross-annex and replayed resource URLs denied; global admin institutional access retained",
+    "Legacy church listing/planning/worship paths cannot bypass annex authorization",
+    "Revision/CAS conflicts and stale resource hashes reject an outdated package",
+    "Membership revocation immediately rejects fresh manifests, resources and existing exchange paths",
+    "SQL denies direct table access and invocation of unscoped legacy helpers"
+  ],
+  "productionAccess": false,
+  "nativeAuthEnabled": false
+}
+PASS: church isolation, scoped capabilities, no global escalation, role/member/church revocation on existing sessions, last administrator, concurrent revisions, private tables and audit history
+PASS default/explicit-off native routes and old Bearer rejected; enabled native permissions/logout/password revocation; web sessions work in every mode
+PASS isolated official integration in all modes, church identity, native flag and web compatibility

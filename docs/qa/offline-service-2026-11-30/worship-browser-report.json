@@ -1,0 +1,17 @@
+{
+  "checks": [
+    "Production bundle and service worker: songs, outlines and chapter readings persisted; no API responses in static caches",
+    "Browser closed and reopened offline with the same profile: full package recovered from real IndexedDB",
+    "Export Service 0.1 while offline, preserving order and excluding supplemental readings and internal scope metadata",
+    "Reconnection restores the authenticated session without reloading the offline reader",
+    "Changing annex offline does not display content saved under the previous scope",
+    "Interrupted update preserves revision 1; reload/resume reuses verified resources and atomically promotes revision 2",
+    "When an online session becomes available, revoked annex access purges the cached package without another download click",
+    "Delayed account recovery never flashes the previous account cached content",
+    "Logout deletes package/staging records while preserving the separate musical edit journal",
+    "Another account cannot view or download the prior account package"
+  ],
+  "productionAccess": false,
+  "api": "fixture; real API/PostgreSQL validated separately",
+  "errors": []
+}
