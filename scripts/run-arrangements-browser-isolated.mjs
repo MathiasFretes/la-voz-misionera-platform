@@ -603,10 +603,11 @@ try {
         JSON.stringify(
           await page
             .evaluate(async () => ({
-              secureContext: isSecureContext,
-              controlled: !!navigator.serviceWorker?.controller,
+              secureContext: globalThis.isSecureContext,
+              controlled: !!globalThis.navigator.serviceWorker?.controller,
               registrations: (
-                (await navigator.serviceWorker?.getRegistrations()) || []
+                (await globalThis.navigator.serviceWorker?.getRegistrations()) ||
+                []
               ).map((row) => ({
                 scope: row.scope,
                 active: row.active?.state,
@@ -635,6 +636,8 @@ try {
     cleaned = cleanup.includes(
       'PASS disposable browser cluster and secrets removed',
     )
+    if (cleaned)
+      ssh(`test ! -d '${remote}/source/.qa-secrets'\nrm -rf -- '${remote}'`)
   }
   // No passwords/cookies/tokens or TLS private keys enter the evidence report.
   const { unlink } = await import('node:fs/promises')
