@@ -117,6 +117,19 @@ execFileSync(
   { stdio: 'ignore' },
 )
 const free = netServer()
+const publicKey = execFileSync(openssl, [
+  'x509',
+  '-in',
+  cert,
+  '-pubkey',
+  '-noout',
+])
+const publicDer = execFileSync(openssl, ['pkey', '-pubin', '-outform', 'DER'], {
+  input: publicKey,
+})
+const qaCertificateSpki = createHash('sha256')
+  .update(publicDer)
+  .digest('base64')
 await new Promise((resolveReady) => free.listen(0, '127.0.0.1', resolveReady))
 const localPort = free.address().port
 await new Promise((resolveClosed) => free.close(resolveClosed))
@@ -251,6 +264,7 @@ try {
     args: [
       '--host-resolver-rules=MAP lvm-qa.invalid 127.0.0.1',
       '--no-proxy-server',
+      `--ignore-certificate-errors-spki-list=${qaCertificateSpki}`,
     ],
   })
   // Trust exception applies only to this self-signed, one-day QA origin.
@@ -575,6 +589,37 @@ try {
     passed = true
   }
 } catch (error) {
+  if (browser) {
+    const page = browser.contexts()[0]?.pages()[0]
+    if (page) {
+      await page
+        .screenshot({
+          path: join(output, 'failure-screen.png'),
+          fullPage: true,
+        })
+        .catch(() => {})
+      await writeFile(
+        join(output, 'worker-state.json'),
+        JSON.stringify(
+          await page
+            .evaluate(async () => ({
+              secureContext: isSecureContext,
+              controlled: !!navigator.serviceWorker?.controller,
+              registrations: (
+                (await navigator.serviceWorker?.getRegistrations()) || []
+              ).map((row) => ({
+                scope: row.scope,
+                active: row.active?.state,
+                installing: row.installing?.state,
+              })),
+            }))
+            .catch(() => null),
+          null,
+          2,
+        ),
+      )
+    }
+  }
   await writeFile(
     join(output, 'failure.txt'),
     `${error.stack || error.message}\nBrowser errors: ${JSON.stringify(errors)}`,
@@ -608,6 +653,7 @@ try {
         realBrowser: true,
         realPostgres: true,
         selfSignedQaTls: true,
+        qaCertificateSpki,
         productionAccess: false,
         nativeAuthEnabled: false,
         qaClusterRemoved: cleaned,
