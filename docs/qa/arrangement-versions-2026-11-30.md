@@ -33,4 +33,4 @@ Los contenedores, redes y secretos de los ensayos oficiales se retiraron al fina
 
 ## Próximo recorrido
 
-Conectar el catálogo, la edición/historial y la selección de versiones en Web y Expo, y probarlos con estas RPC en QA. Mantener las colas de operaciones y los borradores por cuenta/anexo, conservar conflictos y no sustituir silenciosamente una versión seleccionada por la cabecera actual. La importación masiva, los filtros y la paridad restante de la fase 2 siguen abiertos. La prueba física de Expo continúa aplazada por decisión del propietario.
+La administración de catálogo/edición/historial en Service ya tiene un [gate posterior de navegador/PostgreSQL reales](arrangements-browser-postgres-2026-11-30.md). Falta conectar la selección de versiones en Worship Web y Expo, y probarla con estas RPC en QA. Mantener las colas de operaciones y los borradores por cuenta/anexo, conservar conflictos y no sustituir silenciosamente una versión seleccionada por la cabecera actual. La importación masiva, los filtros y la paridad restante de la fase 2 siguen abiertos. La prueba física de Expo continúa aplazada por decisión del propietario.
