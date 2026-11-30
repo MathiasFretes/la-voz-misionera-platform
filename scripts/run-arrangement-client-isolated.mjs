@@ -59,12 +59,19 @@ const journalSource = join(
 const journalSourceSha256 = createHash('sha256')
   .update(await readFile(journalSource))
   .digest('hex')
+const pickerSource = join(
+  clientRoot,
+  'packages/core/src/setlists/arrangementPicker.ts',
+)
+const pickerSourceSha256 = createHash('sha256')
+  .update(await readFile(pickerSource))
+  .digest('hex')
 const extra = join(local, 'client')
 const bundledClient = join(extra, 'suite-api/test/arrangement-client.mjs')
 await mkdir(dirname(bundledClient), { recursive: true })
 await build({
   stdin: {
-    contents: `export * from ${JSON.stringify(clientSource.replaceAll('\\', '/'))}; export * from ${JSON.stringify(journalSource.replaceAll('\\', '/'))};`,
+    contents: `export * from ${JSON.stringify(clientSource.replaceAll('\\', '/'))}; export * from ${JSON.stringify(journalSource.replaceAll('\\', '/'))}; export * from ${JSON.stringify(pickerSource.replaceAll('\\', '/'))};`,
     resolveDir: clientRoot,
     loader: 'ts',
   },
@@ -141,6 +148,7 @@ try {
         clientCommit,
         clientSourceSha256,
         journalSourceSha256,
+        pickerSourceSha256,
         passed,
         productionAccess: false,
         qaRoot: remote,

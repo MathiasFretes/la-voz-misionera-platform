@@ -499,15 +499,8 @@ try {
       ...draft,
       entries: [
         {
-          id: randomUUID(),
-          song: {
-            id: versionThree.snapshot.songId,
-            title: versionThree.snapshot.title,
-            originalKey: 'G',
-            chordpro_content: '',
-          },
+          ...client.arrangementVersionEntry(third, scope, randomUUID()),
           toKey: 'A',
-          arrangement: versionThree,
         },
         {
           id: randomUUID(),
