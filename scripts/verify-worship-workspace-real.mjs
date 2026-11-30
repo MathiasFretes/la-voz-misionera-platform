@@ -17,7 +17,7 @@ export async function verifyWorshipWorkspace({
   checks,
 }) {
   await context.addInitScript(() =>
-    localStorage.setItem('lvm.uiLanguage', 'es'),
+    globalThis.localStorage.setItem('lvm.uiLanguage', 'es'),
   )
   const arrangementId = randomUUID(),
     serviceId = `qa-worship-${randomUUID()}`
@@ -151,8 +151,8 @@ export async function verifyWorshipWorkspace({
   ).toBeVisible({ timeout: 65000 })
   const before = await page.evaluate(() =>
     JSON.parse(
-      localStorage.getItem(
-        Object.keys(localStorage).find((key) =>
+      globalThis.localStorage.getItem(
+        Object.keys(globalThis.localStorage).find((key) =>
           key.startsWith('lvm.worship.connected.v1:'),
         ),
       ),
@@ -171,8 +171,8 @@ export async function verifyWorshipWorkspace({
   ).toBeVisible()
   const queued = await page.evaluate(() =>
     JSON.parse(
-      localStorage.getItem(
-        Object.keys(localStorage).find((key) =>
+      globalThis.localStorage.getItem(
+        Object.keys(globalThis.localStorage).find((key) =>
           key.startsWith('lvm.worship.connected.v1:'),
         ),
       ),
@@ -186,10 +186,15 @@ export async function verifyWorshipWorkspace({
   await expect(
     page.getByRole('button', { name: 'Cancelar envío pendiente', exact: true }),
   ).toHaveCount(0, { timeout: 20000 })
-  let exchange = await rpc('get_worship_exchange', {
-    p_church_id: church,
-    p_service_id: serviceId,
-  })
+  const getExchange = async () => {
+    const response = await api.get(
+      `${origin}/api/churches/${church}/services/${serviceId}/worship`,
+      { headers: { 'X-LVM-Account': account } },
+    )
+    assert.ok(response.ok())
+    return response.json()
+  }
+  let exchange = await getExchange()
   assert.equal(exchange.revision, 1)
   assert.deepEqual(
     exchange.plan.songs.map((song) => song.key),
@@ -250,21 +255,8 @@ export async function verifyWorshipWorkspace({
   await page
     .getByRole('button', { name: 'Enviar a revisión', exact: true })
     .click()
-  await expect
-    .poll(
-      async () =>
-        (
-          await rpc('get_worship_exchange', {
-            p_church_id: church,
-            p_service_id: serviceId,
-          })
-        ).revision,
-    )
-    .toBe(3)
-  exchange = await rpc('get_worship_exchange', {
-    p_church_id: church,
-    p_service_id: serviceId,
-  })
+  await expect.poll(async () => (await getExchange()).revision).toBe(3)
+  exchange = await getExchange()
   assert.deepEqual(
     exchange.plan.songs.map((song) => song.key),
     ['C', 'A', 'D'],
@@ -313,7 +305,7 @@ export async function verifyWorshipWorkspace({
     .scrollIntoViewIfNeeded()
   assert.ok(
     await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
+      () => document.documentElement.scrollWidth <= globalThis.innerWidth,
     ),
   )
   await page.screenshot({
