@@ -63,12 +63,43 @@ await build({
   format: 'esm',
   target: 'node22',
 })
+const nativeSources = {
+  nativeServicePackages: 'apps/mobile/src/lib/nativeServicePackages.ts',
+  packageFileStorage: 'apps/mobile/src/lib/packageFileStorage.ts',
+  deviceBackend: 'apps/mobile/src/lib/deviceBackend.ts',
+  serviceSongDocument: 'packages/core/src/songs/serviceSongDocument.ts',
+}
+const nativeSourceSha256 = {}
+for (const [name, path] of Object.entries(nativeSources)) {
+  nativeSourceSha256[name] = createHash('sha256')
+    .update(await readFile(join(clientRoot, path)))
+    .digest('hex')
+}
+await build({
+  stdin: {
+    contents: Object.values(nativeSources)
+      .map(
+        (path) =>
+          `export * from ${JSON.stringify(join(clientRoot, path).replaceAll('\\', '/'))}`,
+      )
+      .join('\n'),
+    resolveDir: clientRoot,
+    sourcefile: 'native-package-client-entry.ts',
+    loader: 'ts',
+  },
+  outfile: join(extra, 'suite-api/test/native-package-client.mjs'),
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  target: 'node22',
+})
 execFileSync('tar', [
   '-rf',
   archive,
   '-C',
   extra,
   'suite-api/test/offline-client.mjs',
+  'suite-api/test/native-package-client.mjs',
 ])
 const ssh = (script) =>
   execFileSync(
@@ -101,6 +132,10 @@ try {
     log.includes('Worship client core against real API/PostgreSQL'),
     'The joint client gate must actually execute',
   )
+  assert.ok(
+    log.includes('Native package client against real API/PostgreSQL'),
+    'The native package gate must execute',
+  )
   passed = true
   console.log(log.slice(-15000))
 } catch (error) {
@@ -125,6 +160,7 @@ try {
         commit,
         clientCommit,
         clientSourceSha256,
+        nativeSourceSha256,
         passed,
         productionAccess: false,
         qaRoot: remote,
