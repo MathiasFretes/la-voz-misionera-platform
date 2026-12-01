@@ -39,7 +39,8 @@ export async function startNativePackageGate({
   const root = await mkdtemp(join(tmpdir(), 'lvm-native-package-check-'))
   let current = a.id,
     online = true,
-    interrupted = true
+    interrupted = true,
+    failPackageRemoval = false
   const counts = new Map(),
     credentials = new Map()
   const device = (credentials) =>
@@ -90,6 +91,8 @@ export async function startNativePackageGate({
       })
     },
     commit: async (name, text) => {
+      if (failPackageRemoval && JSON.parse(text).raw === null)
+        throw new Error('QA deletion blocked')
       await writeFile(filePath(name + '.part'), text, { flag: 'wx' })
       await rename(filePath(name + '.part'), filePath(name))
     },
@@ -237,12 +240,20 @@ export async function startNativePackageGate({
         assert.equal(refreshed.manifest.serviceRevision, 2)
       },
       async checkRevocation() {
+        failPackageRemoval = true
         await assert.rejects(
           repo.checkAccess(scope, signal()),
-          (error) => error.status === 403,
+          (error) => error.status === 403 && error.cleanupFailed,
         )
         assert.deepEqual(await repo.list(), [])
         await assert.rejects(repo.read(scope), (error) => error.status === 403)
+        repo = open()
+        await assert.rejects(
+          repo.read(scope),
+          (error) => error.status === 428 && error.requiresRevalidation,
+        )
+        assert.deepEqual(await repo.list(), [])
+        failPackageRemoval = false
         const raw = await native.fetch(
           `${origin}/api/churches/${church}/annexes/${annexA}/services/${serviceA}/offline/${manifest.resources[0].sha256}`,
           { method: 'GET', headers: { 'X-LVM-Account': a.id } },

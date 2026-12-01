@@ -420,7 +420,7 @@ try {
   if (nativeGate) {
     await nativeGate.checkRevocation()
     checks.push(
-      'Native client removes a revoked real package and clears its injected credential on logout without touching another account',
+      'Native client quarantines a revoked package across restart despite failed deletion, then clears it and its credential without touching another account',
     )
   }
   const connection = await pool.connect()
