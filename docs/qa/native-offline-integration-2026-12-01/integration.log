@@ -1,0 +1,79 @@
+#1 [internal] load local bake definitions
+#1 reading from stdin 658B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 254B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 67B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 199.58kB done
+#5 DONE 0.0s
+
+#6 [1/5] FROM docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#6 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a 0.0s done
+#6 DONE 0.0s
+
+#7 [2/5] WORKDIR /app
+#7 CACHED
+
+#8 [3/5] COPY package*.json ./
+#8 CACHED
+
+#9 [4/5] RUN npm ci --omit=dev
+#9 CACHED
+
+#10 [5/5] COPY . .
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:6f8b8795ce534eaf2695a60ef8164e9d82a4416b95bf9987829d750f94f2f0dd 0.0s done
+#11 exporting config sha256:416fc1c8819daacfdd62d8d35851627d705358fd5c68946ac46b3a49c1f83ae7
+#11 exporting config sha256:416fc1c8819daacfdd62d8d35851627d705358fd5c68946ac46b3a49c1f83ae7 done
+#11 exporting attestation manifest sha256:503f0c8696618dab043abf9b2941d7cb25830ba867996b36a8040a84410e6e8e 0.0s done
+#11 exporting manifest list sha256:f28c2d4d5f1db9f1fbaf121de61b57d4fc5ca0fdb38127a8672504857d53ee14 done
+#11 naming to docker.io/library/lvm-suite-lvm-suite-integrationmrvb29-api:latest done
+#11 unpacking to docker.io/library/lvm-suite-lvm-suite-integrationmrvb29-api:latest done
+#11 DONE 0.1s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+RUN official integration: api-off
+PASS: auth, one-time activation and revocation, CSRF, role escalation rejection, private data isolation, catalog, nested setlists, stars, session codes and administrator-only public inbox
+RUN official integration: api-disabled
+PASS: auth, one-time activation and revocation, CSRF, role escalation rejection, private data isolation, catalog, nested setlists, stars, session codes and administrator-only public inbox
+RUN official integration: api-on
+PASS: auth, one-time activation and revocation, CSRF, role escalation rejection, private data isolation, catalog, nested setlists, stars, session codes and administrator-only public inbox
+{
+  "passed": 12,
+  "checks": [
+    "Explicit annex assignment and authorized institutional content",
+    "Rollback refuses to erase annex assignments already in use",
+    "Real API/PostgreSQL manifest and all songs/outlines/readings/announcements with SHA-256 and byte counts",
+    "Worship client core against real API/PostgreSQL: interruption, resume, verified resources and valid Presenter Service 0.1 export",
+    "Native package client against real API/PostgreSQL: authenticated download, interruption, file restart, scope isolation and Service export",
+    "Anonymous, wrong-account, cross-annex and replayed resource URLs denied; global admin institutional access retained",
+    "Legacy church listing/planning/worship paths cannot bypass annex authorization",
+    "Revision/CAS conflicts and stale resource hashes reject an outdated package",
+    "Native cache retains a verified old snapshot until explicit refresh, then commits the new real service revision",
+    "Membership revocation immediately rejects fresh manifests, resources and existing exchange paths",
+    "Native client removes a revoked real package and clears its injected credential on logout without touching another account",
+    "SQL denies direct table access and invocation of unscoped legacy helpers"
+  ],
+  "productionAccess": false,
+  "nativeAuthEnabled": false,
+  "nativeClientQaAuthEnabled": true
+}
+PASS: church isolation, scoped capabilities, no global escalation, role/member/church revocation on existing sessions, last administrator, concurrent revisions, private tables and audit history
+PASS default/explicit-off native routes and old Bearer rejected; enabled native permissions/logout/password revocation; web sessions work in every mode
+SKIP joint Worship arrangement client: no bundled candidate supplied
+PASS arrangement HTTP/API/PostgreSQL: publication, scoped catalog, immutable history, two-key occurrences, contract 0.1, apply, real concurrent 409, replay and revocation
+PASS isolated official integration in all modes, church identity, native flag and web compatibility

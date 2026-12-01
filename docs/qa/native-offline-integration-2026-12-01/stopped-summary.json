@@ -1,0 +1,18 @@
+{
+  "runId": "f5b46d00-66ef-4d53-bc92-089f6676f148",
+  "commit": "5c8abfebba26bb0d7905bf882ac759c960b63836",
+  "clientCommit": "aad0cf99f29970197af55c9c4ea26143a3e7c064",
+  "clientSourceSha256": "fb36a1faf8ba8a53a18dac72f20df04f08df516dd0bd3971620fa1765cfe52d4",
+  "nativeSourceSha256": {
+    "nativeServicePackages": "97929c5e468070e8e6b38956d79905aaed8598f6fe8ab714344dd8054e0d1c4a",
+    "packageFileStorage": "afd94b0d3fe699a138e259fed7b1f1a196a53b267b826fd3c51e974daeed71f7",
+    "deviceBackend": "c1af702957f380d0cc255dad936805305d382320bb6c0be09cd4baad3cdb004e",
+    "serviceSongDocument": "ab8b9638cde999ddbfcfb5eab20712a964618b78dacf6990eaa1ccc4bcbc93ac"
+  },
+  "passed": false,
+  "productionAccess": false,
+  "qaRoot": "/tmp/lvm-offline-qa-f5b46d00-66ef-4d53-bc92-089f6676f148",
+  "temporarySourceRemoved": true,
+  "reason": "QA mapper exposed the internal HTTP response URL to an HTTPS-configured client; production redirect protection correctly refused it. Mapper corrected without changing the client.",
+  "cleanupVerified": true
+}
