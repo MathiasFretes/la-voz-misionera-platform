@@ -1,0 +1,20 @@
+{
+  "passed": 12,
+  "checks": [
+    "Explicit annex assignment and authorized institutional content",
+    "Rollback refuses to erase annex assignments already in use",
+    "Real API/PostgreSQL manifest and all songs/outlines/readings/announcements with SHA-256 and byte counts",
+    "Worship client core against real API/PostgreSQL: interruption, resume, verified resources and valid Presenter Service 0.1 export",
+    "Native package client against real API/PostgreSQL: authenticated download, interruption, file restart, scope isolation and Service export",
+    "Anonymous, wrong-account, cross-annex and replayed resource URLs denied; global admin institutional access retained",
+    "Legacy church listing/planning/worship paths cannot bypass annex authorization",
+    "Revision/CAS conflicts and stale resource hashes reject an outdated package",
+    "Native cache retains a verified old snapshot until explicit refresh, then commits the new real service revision",
+    "Membership revocation immediately rejects fresh manifests, resources and existing exchange paths",
+    "Native client quarantines a revoked package across restart despite failed deletion, then clears it and its credential without touching another account",
+    "SQL denies direct table access and invocation of unscoped legacy helpers"
+  ],
+  "productionAccess": false,
+  "nativeAuthEnabled": false,
+  "nativeClientQaAuthEnabled": true
+}

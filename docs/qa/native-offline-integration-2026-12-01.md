@@ -1,5 +1,7 @@
 # Cliente nativo de paquetes con API y PostgreSQL reales — 2026-12-01
 
+Actualización posterior: [marca persistente y bloqueo tras fallo de borrado](native-access-journal-2026-12-01.md), probado con un nuevo candidato y gate. Los límites de esta revisión anterior conservan su alcance histórico.
+
 Gate `934d5a95-b152-457a-b801-c24fde95b1cf`: **12 grupos aprobados**. Service/runner `3ba7996cb6fc0de1046b199f11dcd7d7c3730e09`; cliente Worship `aad0cf99f29970197af55c9c4ea26143a3e7c064` (implementación funcional hasta `5edfb8ddf`). Evidencias y hashes de fuentes en [el directorio del gate](native-offline-integration-2026-12-01/report.json).
 
 ## Qué se ejecutó

@@ -1,0 +1,17 @@
+{
+  "runId": "41e6fa77-2d52-424b-8ab0-09cb12a78be4",
+  "commit": "f5b79eefffda2492092233792e4ff93f32b60fa1",
+  "clientCommit": "1c1620c56c36396524a0c3b09b69598e1907097b",
+  "clientSourceSha256": "fb36a1faf8ba8a53a18dac72f20df04f08df516dd0bd3971620fa1765cfe52d4",
+  "nativeSourceSha256": {
+    "nativeServicePackages": "324f487e34d7edf7154b6b588e91a3874f8af65a31362946dd6a51aea8354d86",
+    "nativePackageAccess": "3d132abc8cb1a754bcc5408f9289ee6362a0214fe7da7e5dfd804075ce1702e6",
+    "packageFileStorage": "afd94b0d3fe699a138e259fed7b1f1a196a53b267b826fd3c51e974daeed71f7",
+    "deviceBackend": "c1af702957f380d0cc255dad936805305d382320bb6c0be09cd4baad3cdb004e",
+    "serviceSongDocument": "ab8b9638cde999ddbfcfb5eab20712a964618b78dacf6990eaa1ccc4bcbc93ac"
+  },
+  "passed": true,
+  "productionAccess": false,
+  "qaRoot": "/tmp/lvm-offline-qa-41e6fa77-2d52-424b-8ab0-09cb12a78be4",
+  "temporarySourceRemoved": true
+}
