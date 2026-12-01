@@ -511,4 +511,103 @@ export async function verifyWorshipWorkspace({
   checks.push(
     'The real catalog filters its PostgreSQL author Jose/Perez independently of title search, rejects an unmatched author and resets on the actual controls',
   )
+  await page.goto(`${origin}/portal/editor`)
+  await page
+    .getByRole('button', { name: 'Importar varias canciones', exact: true })
+    .click()
+  await expect(
+    page.getByRole('button', { name: 'Elegir archivos', exact: true }),
+  ).toBeEnabled()
+  const importTitle = `Importación privada QA ${randomUUID()}`
+  const importRows = [
+    {
+      title: published.title,
+      artist: 'José Pérez',
+      default_key: 'G',
+      tags: ['QA'],
+      chordpro_content: '[G]Letra duplicada de prueba',
+    },
+    {
+      title: importTitle,
+      artist: 'Autor QA',
+      default_key: 'D',
+      tags: ['QA'],
+      chordpro_content: '[D/F#]Nueva canción privada original para este ensayo',
+    },
+    {
+      title: '',
+      default_key: 'G',
+      tags: ['QA'],
+      chordpro_content: '[G]Sin título',
+    },
+  ]
+  const importFile = join(output, 'bulk-input.json')
+  await writeFile(importFile, JSON.stringify(importRows))
+  await page.locator('input[type=file][multiple]').setInputFiles(importFile)
+  await expect(
+    page.getByRole('checkbox', { name: `1. ${published.title}`, exact: true }),
+  ).not.toBeChecked()
+  await expect(
+    page.getByRole('checkbox', { name: `2. ${importTitle}`, exact: true }),
+  ).toBeChecked()
+  await expect(
+    page.getByRole('checkbox', { name: '3. bulk-input.json', exact: true }),
+  ).toBeDisabled()
+  await page
+    .getByRole('button', {
+      name: 'Crear borradores seleccionados',
+      exact: true,
+    })
+    .click()
+  await expect(
+    page.getByRole('link', { name: 'Abrir borrador', exact: true }),
+  ).toHaveCount(1)
+  const batch = await page.evaluate(() =>
+    JSON.parse(
+      globalThis.localStorage.getItem(
+        Object.keys(globalThis.localStorage).find((key) =>
+          key.startsWith('lvm.song-import.v1:'),
+        ),
+      ),
+    ),
+  )
+  assert.equal(batch.items.length, 1)
+  assert.equal(batch.items[0].saved, true)
+  const importedId = batch.items[0].draftId
+  const personalResponse = await api.get(
+    `${origin}/api/data/personal_songs?id=eq.${importedId}&select=id,title,owner_id,status,chordpro_content`,
+    { headers: { 'X-LVM-Account': account } },
+  )
+  assert.ok(personalResponse.ok())
+  const privateRows = await personalResponse.json()
+  assert.equal(privateRows.length, 1)
+  assert.equal(privateRows[0].owner_id, account)
+  assert.equal(privateRows[0].status, 'draft')
+  assert.equal(privateRows[0].title, importTitle)
+  const publicResponse = await api.get(
+    `${origin}/api/data/songs?title=eq.${encodeURIComponent(importTitle)}&select=id`,
+    { headers: { 'X-LVM-Account': account } },
+  )
+  assert.ok(publicResponse.ok())
+  assert.deepEqual(await publicResponse.json(), [])
+  await page.reload()
+  await page
+    .getByRole('button', { name: 'Importar varias canciones', exact: true })
+    .click()
+  await expect(
+    page.getByRole('link', { name: 'Abrir borrador', exact: true }),
+  ).toHaveAttribute('href', `/portal/editor?p=${importedId}`)
+  await expect(
+    page.getByRole('button', {
+      name: 'Reintentar filas pendientes',
+      exact: true,
+    }),
+  ).toBeDisabled()
+  await page.screenshot({
+    path: join(output, 'bulk-import-mobile.png'),
+    fullPage: true,
+  })
+  checks.push(
+    'Bulk preview rejected the invalid row, left the duplicate unchecked, created exactly one private PostgreSQL draft and recovered the confirmed batch after reload without publishing',
+  )
 }
