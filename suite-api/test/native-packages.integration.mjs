@@ -132,6 +132,7 @@ export async function startNativePackageGate({
   try {
     await assert.rejects(repo.prepare(scope, signal()), /QA interrupted/)
     assert.equal(await repo.read(scope), null)
+    assert.equal((await repo.localEntries())[0].state, 'incomplete')
     interrupted = false
     saved = await repo.prepare(scope, signal())
     for (const descriptor of manifest.resources.slice(0, 2)) {
@@ -143,6 +144,19 @@ export async function startNativePackageGate({
       )
     }
     assert.equal(saved.manifest.sha256, manifest.sha256)
+    const localInventory = await repo.localEntries()
+    assert.equal(localInventory.length, 1)
+    assert.equal(localInventory[0].state, 'saved')
+    assert.equal(
+      localInventory[0].recordBytes,
+      await files.size(),
+      'Registered package size must match its committed UTF-8 file',
+    )
+    assert.deepEqual(Object.keys(localInventory[0]).sort(), [
+      'recordBytes',
+      'scope',
+      'state',
+    ])
     online = false
     repo = open()
     const restored = await repo.read(scope)
@@ -216,6 +230,7 @@ export async function startNativePackageGate({
       (await repo.list()).map((value) => value.manifest.scope.userId),
       [a.id],
     )
+    await assert.rejects(repo.remove(otherScope), { name: 'AbortError' })
     const disabled = await fetch(
       `http://api-off:4318/api/churches/${church}/annexes/${annexA}/services/${serviceA}/offline`,
       {
@@ -253,6 +268,9 @@ export async function startNativePackageGate({
           (error) => error.status === 428 && error.requiresRevalidation,
         )
         assert.deepEqual(await repo.list(), [])
+        const quarantined = await repo.localEntries()
+        assert.equal(quarantined.length, 1)
+        assert.equal(quarantined[0].state, 'revalidation')
         failPackageRemoval = false
         const raw = await native.fetch(
           `${origin}/api/churches/${church}/annexes/${annexA}/services/${serviceA}/offline/${manifest.resources[0].sha256}`,
@@ -269,6 +287,17 @@ export async function startNativePackageGate({
         const remaining = await repo.list()
         assert.equal(remaining.length, 1)
         assert.equal(remaining[0].manifest.sha256, otherSaved.manifest.sha256)
+        await repo.remove(otherScope)
+        assert.deepEqual(await repo.localEntries(), [])
+        const stillOnServer = await otherNative.fetch(
+          `${origin}/api/churches/${church}/annexes/${annexB}/services/${serviceB}/offline`,
+          { method: 'GET', headers: { 'X-LVM-Account': b.id } },
+        )
+        assert.equal(
+          stillOnServer.status,
+          200,
+          'Removing a download must not remove its institutional service',
+        )
         await otherNative.client.auth.signOut()
         assert.equal(otherCredentials.size, 0)
         current = null
