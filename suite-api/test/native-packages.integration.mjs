@@ -57,10 +57,15 @@ export async function startNativePackageGate({
       fetcher: async (url, init) => {
         assert.equal(new URL(url).origin, origin)
         if (!online) throw new Error('QA offline')
-        return fetch(
-          `http://api-on:4318${new URL(url).pathname}${new URL(url).search}`,
-          init,
-        )
+        const internal = `http://api-on:4318${new URL(url).pathname}${new URL(url).search}`
+        const response = await fetch(internal, init)
+        assert.equal(response.url, internal)
+        assert.equal(response.redirected, false)
+        // The fixed QA mapper is not a TLS or Android trust-store test.
+        return new Response(await response.arrayBuffer(), {
+          status: response.status,
+          headers: response.headers,
+        })
       },
     })
   const native = device(credentials)
