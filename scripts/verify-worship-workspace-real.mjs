@@ -616,4 +616,64 @@ export async function verifyWorshipWorkspace({
   checks.push(
     'Bulk preview rejected the invalid row, left the duplicate unchecked, created exactly one private PostgreSQL draft and recovered the confirmed batch after reload without publishing',
   )
+  const readingBody = '[C6/9/E]Texto original para lectura musical'
+  const readingSong = (
+    await rpc('mutate_editor_song', {
+      p_operation_id: randomUUID(),
+      p_action: 'save_published',
+      p_song_id: null,
+      p_personal_song_id: null,
+      p_payload: {
+        title: `Lectura musical QA ${randomUUID()}`,
+        default_key: 'C',
+        tags: ['QA'],
+        chordpro_content: readingBody,
+      },
+    })
+  ).row
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto(`${origin}/songs?q=${encodeURIComponent(readingSong.title)}`)
+  await page
+    .getByRole('option', { name: new RegExp(readingSong.title) })
+    .click()
+  const chordLine = () => page.locator('.songpage__sheet .chord-layer').first()
+  await expect(chordLine()).toContainText('C6/9/E')
+  await page.getByText('Lectura de acordes', { exact: true }).click()
+  await page
+    .getByRole('checkbox', {
+      name: 'Grados relativos al tono seleccionado',
+      exact: true,
+    })
+    .check()
+  await expect(chordLine()).toContainText('1(6/9)/3')
+  await page
+    .getByRole('checkbox', {
+      name: 'Simplificar extensiones de acordes',
+      exact: true,
+    })
+    .check()
+  await expect(chordLine()).toContainText('1/3')
+  await page
+    .getByRole('checkbox', {
+      name: 'Grados relativos al tono seleccionado',
+      exact: true,
+    })
+    .uncheck()
+  await expect(chordLine()).toContainText('C/E')
+  await page.reload()
+  await expect(chordLine()).toContainText('C/E')
+  const unchanged = await api.get(
+    `${origin}/api/data/songs?id=eq.${readingSong.id}&select=chordpro_content`,
+    { headers: { 'X-LVM-Account': account } },
+  )
+  assert.ok(unchanged.ok())
+  assert.equal((await unchanged.json())[0].chordpro_content, readingBody)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.screenshot({
+    path: join(output, 'reading-options-mobile.png'),
+    fullPage: true,
+  })
+  checks.push(
+    'Actual reading controls render C6/9/E as relative 1(6/9)/3 and optional simplified 1/3 or C/E; preferences survive reload while PostgreSQL retains the exact original chart',
+  )
 }
