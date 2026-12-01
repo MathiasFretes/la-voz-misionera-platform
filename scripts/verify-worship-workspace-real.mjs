@@ -607,6 +607,12 @@ export async function verifyWorshipWorkspace({
     path: join(output, 'bulk-import-mobile.png'),
     fullPage: true,
   })
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= globalThis.innerWidth,
+    ),
+    'Bulk import must remain usable without horizontal overflow at 390 px',
+  )
   checks.push(
     'Bulk preview rejected the invalid row, left the duplicate unchecked, created exactly one private PostgreSQL draft and recovered the confirmed batch after reload without publishing',
   )
