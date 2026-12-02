@@ -1,8 +1,16 @@
 # Roadmap de La Voz Misionera
 
-**Actualizado:** 2026-11-24 · **Alcance:** LVM Service, LVM Worship, LVM Presenter, LVM Web Pública y LVM Mobile.
+**Actualizado:** 2026-12-02 · **Alcance:** LVM Service, LVM Worship, LVM Presenter, LVM Web Pública y LVM Mobile.
 
-## Consolidación y revisión del 24 de noviembre
+## Corte vigente del 2 de diciembre de 2026
+
+La [auditoría maestra verificable](audit-2026-12-02/README.md) es el índice de estado actual. Sustituye los estados operativos anteriores que siguen como historia fechada: Service/API 406fa3f1 y Worship 3dc0845a están publicados con 012/013; Web Pública 3d4c9b19. La migración 014 es candidata de QA y la autenticación nativa permanece desactivada. Service #24/#25/#26 y Worship #6 siguen en borrador; #25 tiene conflictos y #6 tiene un check fallido. Los lectores y el editor nativos tienen evidencias físicas distintas, con revisión independiente pendiente; no cerrar fase 1/M9/W2 por concatenarlas.
+
+Registro inicial: 144 tickets, 11 Aceptados (7.6%), 41 Integrados, 20 Verificados, 36 Implementados y 36 Pendientes. Índice ordinal estimativo 42.2%, sin pesos de esfuerzo aprobados; delta/velocidad históricos N/D. [Método y matriz](audit-2026-12-02/roadmap-maestro.md). P0 demostrados: 0, P1 abiertos: 10; [hallazgos y cierre](audit-2026-12-02/calidad.md).
+
+Prioridad: descargar → primer editor offline → reconexión/409 → Service → Presenter sobre un candidato único, después identidad/organización y CMS/API pública. No hay autorización de fusiones, publicación ni activación nativa por este documento.
+
+## Historia: consolidación y revisión del 24 de noviembre
 
 La fase actual es **ecosistema conectado (M9–M14)**. M7 y M8 conservan su cierre histórico; no se declara cerrada la adopción nativa, la organización ni el CMS completo.
 

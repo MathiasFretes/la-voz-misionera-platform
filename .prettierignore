@@ -2,3 +2,5 @@ node_modules
 dist
 coverage
 package-lock.json
+docs/audit-2026-12-02/plan-fuente.md
+docs/audit-2026-12-02/*.json

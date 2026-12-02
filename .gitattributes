@@ -1,1 +1,3 @@
 suite-api/test/run-isolated.sh text eol=lf
+docs/audit-2026-12-02/plan-fuente.md -text
+docs/audit-2026-12-02/tickets.csv -text
