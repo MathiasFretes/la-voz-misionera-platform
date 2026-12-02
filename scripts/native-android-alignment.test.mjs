@@ -3,7 +3,12 @@ import { Buffer } from 'node:buffer'
 import test from 'node:test'
 import { inspectNativeElf } from './native-android-alignment.mjs'
 
-function elf({ alignment = 16384, relroEnd = 49152, loadEnd = 65536, includeRelro = true } = {}) {
+function elf({
+  alignment = 16384,
+  relroEnd = 49152,
+  loadEnd = 65536,
+  includeRelro = true,
+} = {}) {
   const count = includeRelro ? 2 : 1
   const bytes = Buffer.alloc(64 + count * 56)
   Buffer.from([0x7f, 0x45, 0x4c, 0x46, 2, 1]).copy(bytes)
@@ -22,16 +27,29 @@ function elf({ alignment = 16384, relroEnd = 49152, loadEnd = 65536, includeRelr
   return bytes
 }
 test('accepts 16 KB LOAD segments and aligned RELRO', () => {
-  assert.deepEqual(inspectNativeElf(elf()), { loadAlignments: ['16384'], loadAligned: true, relroAligned: true })
+  assert.deepEqual(inspectNativeElf(elf()), {
+    loadAlignments: ['16384'],
+    loadAligned: true,
+    relroAligned: true,
+  })
 })
 test('rejects a 4 KB native library even if APK ZIP alignment passes', () => {
   assert.equal(inspectNativeElf(elf({ alignment: 4096 })).loadAligned, false)
 })
 test('distinguishes RELRO followed by writable data from an exclusive LOAD ending', () => {
   assert.equal(inspectNativeElf(elf({ relroEnd: 36864 })).relroAligned, false)
-  assert.equal(inspectNativeElf(elf({ relroEnd: 36864, loadEnd: 36864 })).relroAligned, true)
-  assert.equal(inspectNativeElf(elf({ relroEnd: 36864, loadEnd: 36800 })).relroAligned, true)
-  assert.equal(inspectNativeElf(elf({ includeRelro: false })).relroAligned, true)
+  assert.equal(
+    inspectNativeElf(elf({ relroEnd: 36864, loadEnd: 36864 })).relroAligned,
+    true,
+  )
+  assert.equal(
+    inspectNativeElf(elf({ relroEnd: 36864, loadEnd: 36800 })).relroAligned,
+    true,
+  )
+  assert.equal(
+    inspectNativeElf(elf({ includeRelro: false })).relroAligned,
+    true,
+  )
 })
 test('refuses writable data from another LOAD sharing the rounded RELRO page', () => {
   const original = elf({ relroEnd: 36864, loadEnd: 36864 })

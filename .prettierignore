@@ -9,3 +9,12 @@ docs/qa/browser-restart-2026-11-30/complete-service-for-presenter.json
 docs/qa/browser-restart-2026-11-30/downloaded-worship-plan.json
 docs/audit-2026-12-02/plan-fuente.md
 docs/audit-2026-12-02/*.json
+
+# Machine-recorded QA evidence: preserve bytes and recorded checksums.
+docs/qa/native-package-manager-2026-12-01/results.json
+docs/qa/native-reader-honor-2026-12-02/exported-service.json
+docs/qa/native-reader-honor-2026-12-02/presenter-imported-project-evidence.json
+docs/qa/native-reader-honor-2026-12-02/presenter-musical-integrity.json
+docs/qa/native-reader-honor-2026-12-02/presenter-results.json
+docs/qa/native-reader-honor-2026-12-02/report.json
+docs/qa/native-reader-honor-2026-12-02/revocation-storage-summary.json

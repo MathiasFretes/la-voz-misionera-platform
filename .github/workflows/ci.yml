@@ -2,7 +2,7 @@ name: Platform
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, 'claude/w2-integration-review-*']
   pull_request:
 
 jobs:
