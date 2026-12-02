@@ -20,4 +20,4 @@ Corte 2026-12-02. Los estados citados tienen el alcance de la columna; no equiva
 | Comunidad privada                  | No implementada; oración pública no equivale     | Pendiente                                                     | Pendiente                                               | No aplica                       | F7                |
 | Remote y distribución              | No aplica                                        | Worship no es Remote Flutter                                  | Remote HONOR aceptado; firma/OBS/NDI físicos pendientes | Studio firmado/gate pendiente   | M14/F8/W4         |
 
-Fuentes trazables: tickets.json, github-snapshot.json, document-sources.json y los siete grupos E2E enumerados en summary.json. Las capturas y verificaciones anteriores conservan su SHA; no se certifican en bloque para el HEAD actual.
+Fuentes trazables: tickets.json, github-snapshot.json, document-sources.json y los ocho grupos E2E enumerados en summary.json. Las capturas y verificaciones anteriores conservan su SHA; no se certifican en bloque para el HEAD actual.

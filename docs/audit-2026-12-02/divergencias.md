@@ -23,3 +23,7 @@ Roadmap canónico leído íntegramente; READMEs/arquitecturas de repositorios y 
 Se ejecutaron consultas SQL READ ONLY e inventario/HTTP de producción. No hubo fixtures, restauraciones, migraciones, edición de configuración ni nuevos ensayos de carga contra producción. No se inspeccionó macOS ni se volvió a ejecutar hardware ya aceptado sin motivo.
 
 [GitHub](github-snapshot.json), [checkout](local-snapshot.json), [producción](production-snapshot.json), [resumen](summary.json). Seis main reportan protected:false. No se cambian reglas ni se eliminan las 73 ramas secundarias. Su conteo no equivale a trabajo pendiente de integración.
+
+El seguimiento más reciente fuera de main es docs/plan-maestro-seguimiento.md en da24edf (30/11,14:52:52-03:00), no el roadmap de24/11. Se revisaron íntegramente ese seguimiento y su gate Web/Presenter; no se reabre ese recorrido aprobado. Persisten los pendientes del cliente nuevo. La publicación de esta auditoría aumenta las ramas remotas de79 a80 sin añadir PR.
+
+Inventario de recursos VPS de solo lectura: raíz193GB,6,6GB usados; memoria16GB con unos15GB disponibles. API31,5MiB/PostgreSQL68,2MiB en esa muestra; no es prueba de carga ni certificación de rendimiento.

@@ -30,3 +30,11 @@ Responsables: existe un desarrollador en esta ejecución. Los frentes propuestos
 La sintaxis y ESLint del harness local pendiente pasaron. El build Web volvió a ejecutarse con origen QA y modo preview: PASS, con SEO/sitemap deliberadamente SKIP; no se corrigió el entorno productivo ni se usaron sus credenciales. La validación de consistencia confirmó 144 IDs únicos y filas CSV, totales de estado y hash íntegro del plan fuente.
 
 La matriz registra 67 tickets P1 todavía no aceptados; no confundirlos con los 10 hallazgos de calidad P1. [Clasificación de las 79 ramas](branch-audit.json): 57 antecesoras de main, 7 iguales a main (incluida una referencia adicional), 2 conservadas por ascendencia en candidatos y 13 con trabajo divergente/exclusivo que requiere revisión. Los cherry-picks pueden conservar cambios sin conservar ascendencia: esta clasificación no autoriza su borrado.
+
+## Reconciliación con el seguimiento más reciente
+
+Se localizó también el seguimiento del 30/11 en la rama da24edf, fuera de main. Acredita Web publicada con013 y recorrido hasta Presenter. Desde ese corte no hay nuevos merges ni una fase global nueva aceptada: las tres fusiones citadas ocurrieron antes y solo miden actividad desde25/11. El seguimiento es cualitativo, por lo que el delta de tickets aceptados y su velocidad continúan N/D. Se incorporó como octavo grupo de evidencia E2E, sin sumar sus pruebas a las de otro candidato.
+
+Después del diagnóstico pasó el nuevo bootstrap contra PostgreSQL/API desechables: Service e6f16d8, Worship e6cdc4718, gate9287df4f,12 grupos más marcador explícito de primer acceso. La prueba usa archivos Node y no sustituye interacción Android. No cambia los 144 estados ni cierra Q01. Se verificó la retirada del entorno. [Informe de continuación](https://github.com/MathiasFretes/la-voz-misionera-platform/blob/claude/arrangement-versions-20261130/docs/qa/native-editor-bootstrap-2026-12-02.md).
+
+El inventario inicial tenía79ramas; publicar esta rama documental agrega una referencia y lleva el total a80. Los cuatro PR permanecen abiertos y no se fusionaron ni crearon nuevos.
