@@ -69,6 +69,8 @@ const nativeSources = {
   packageFileStorage: 'apps/mobile/src/lib/packageFileStorage.ts',
   deviceBackend: 'apps/mobile/src/lib/deviceBackend.ts',
   serviceSongDocument: 'packages/core/src/songs/serviceSongDocument.ts',
+  worshipExchange: 'packages/core/src/setlists/worshipExchange.ts',
+  offlineWorshipEditor: 'apps/mobile/src/lib/offlineWorshipEditor.ts',
 }
 const nativeSourceSha256 = {}
 for (const [name, path] of Object.entries(nativeSources)) {

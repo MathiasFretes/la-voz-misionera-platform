@@ -19,6 +19,9 @@ import {
   createPackageFileStorage,
   createDeviceBackend,
   serviceSongDocument,
+  createWorshipExchangeRepository,
+  prepareOfflineWorshipEditor,
+  offlineWorshipEditorReady,
 } from './native-package-client.mjs'
 
 // Import-only from the fixture gate. Never accepts an external API or database.
@@ -37,6 +40,7 @@ export async function startNativePackageGate({
   assert.equal(process.env.LVM_TEST_URL, 'http://api-off:4318')
   const origin = 'https://lvm-qa.invalid'
   const root = await mkdtemp(join(tmpdir(), 'lvm-native-package-check-'))
+  const journalRoot = await mkdtemp(join(tmpdir(), 'lvm-native-editor-check-'))
   let current = a.id,
     online = true,
     interrupted = true,
@@ -128,6 +132,9 @@ export async function startNativePackageGate({
     assert.ok(resolve(root).startsWith(resolve(tmpdir()) + sep))
     assert.ok(root.includes('lvm-native-package-check-'))
     await rm(root, { recursive: true, force: true })
+    assert.ok(resolve(journalRoot).startsWith(resolve(tmpdir()) + sep))
+    assert.ok(journalRoot.includes('lvm-native-editor-check-'))
+    await rm(journalRoot, { recursive: true, force: true })
   }
   try {
     await assert.rejects(repo.prepare(scope, signal()), /QA interrupted/)
@@ -157,6 +164,75 @@ export async function startNativePackageGate({
       'scope',
       'state',
     ])
+    const journal = {
+      getItem: (key) =>
+        readFile(join(journalRoot, digest(key)), 'utf8').catch((error) => {
+          if (error.code === 'ENOENT') return null
+          throw error
+        }),
+      setItem: (key, value) => writeFile(join(journalRoot, digest(key)), value),
+    }
+    const editorScope = { ...scope, branchId: randomUUID() }
+    const openEditor = () =>
+      createWorshipExchangeRepository({
+        scope: editorScope,
+        storage: journal,
+        uuid: randomUUID,
+        isActive: () => current === a.id,
+        request: (path, init) => activeBackend.fetch(`${origin}${path}`, init),
+      })
+    let editor = openEditor()
+    const prepared = await prepareOfflineWorshipEditor(
+      saved,
+      editor,
+      randomUUID,
+    )
+    assert.equal(offlineWorshipEditorReady(prepared), true)
+    assert.equal(prepared.pending, null)
+    assert.deepEqual(
+      prepared.draft.entries.map((entry) => entry.snapshot.sections),
+      expected.items
+        .filter((item) => item.kind === 'SONG')
+        .map((item) => item.song.sections),
+    )
+    editor.dispose()
+    online = false
+    editor = openEditor()
+    assert.equal(offlineWorshipEditorReady(await editor.read()), true)
+    await editor.edit((draft) => ({
+      ...draft,
+      entries: draft.entries.map((entry, index) =>
+        index ? entry : { ...entry, toKey: 'G' },
+      ),
+    }))
+    const queued = await editor.queue()
+    await assert.rejects(editor.flush(), /QA offline/)
+    editor.dispose()
+    editor = openEditor()
+    assert.deepEqual((await editor.read()).pending, queued.pending)
+    for (const file of await readdir(journalRoot))
+      assert.ok(
+        !(await readFile(join(journalRoot, file), 'utf8')).includes(token),
+      )
+    online = true
+    assert.equal((await editor.flush()).pending, null)
+    const appliedProposal = await native.fetch(
+      `${origin}/api/churches/${church}/services/${encodeURIComponent(serviceA)}/worship`,
+      { method: 'GET', headers: { 'X-LVM-Account': a.id } },
+    )
+    assert.equal(appliedProposal.status, 200)
+    assert.deepEqual(
+      (await appliedProposal.json()).plan,
+      queued.pending.input.plan,
+    )
+    assert.deepEqual(
+      (await prepareOfflineWorshipEditor(saved, editor, randomUUID)).draft,
+      queued.draft,
+    )
+    editor.dispose()
+    console.log(
+      'Native first-open offline editor: authenticated bootstrap, separate file journal, restart, queued UUID, real reconnection and proposal preservation passed',
+    )
     online = false
     repo = open()
     const restored = await repo.read(scope)
