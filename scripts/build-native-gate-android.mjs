@@ -5,6 +5,7 @@ import { openSync, closeSync, statfsSync } from 'node:fs'
 import { mkdir, readFile, writeFile, stat, rm } from 'node:fs/promises'
 import { dirname, join, resolve, delimiter } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createRequire } from 'node:module'
 import { loadNativeGateContext } from './native-gate-context.mjs'
 import {
   qaApiOrigin,
@@ -13,6 +14,7 @@ import {
   qaNetworkSecurityXml,
 } from './native-android-overlay.mjs'
 import { verifyNativeQaTls } from './native-qa-tls.mjs'
+import { inspectNativeElf } from './native-android-alignment.mjs'
 
 // Local test overlay only: no product source, SDK upgrade, store submission or
 // trust-all TLS settings. Generated CNG/SDK files are restored in finally.
@@ -31,6 +33,9 @@ await verifyNativeQaTls({
 const clientRoot = gate.client.root
 const mobile = join(clientRoot, 'apps/mobile')
 const android = join(mobile, 'android')
+const clientRequire = createRequire(join(clientRoot, 'package.json'))
+const { patchOnnxAndroidAlignment } = clientRequire(join(mobile, 'plugins/withOnnxNewArchitecture.js'))
+assert.equal(clientRequire(join(mobile, 'node_modules/onnxruntime-react-native/package.json')).version, '1.24.3', 'Review the pinned ONNX alignment patch before upgrading')
 const output = join(
   serviceRoot,
   'test-results/native-gate',
@@ -57,6 +62,7 @@ assert.ok(
   'Insufficient room for incremental QA APK',
 )
 const files = {
+  onnxCmake: join(mobile, 'node_modules/onnxruntime-react-native/android/CMakeLists.txt'),
   gradle: join(android, 'app/build.gradle'),
   application: join(
     android,
@@ -123,6 +129,7 @@ await writeFile(
   JSON.stringify(manifest, null, 2) + '\n',
 )
 const overlay = {
+  onnxCmake: patchOnnxAndroidAlignment(originals.onnxCmake.toString()),
   gradle:
     originals.gradle
       .toString()
@@ -228,11 +235,32 @@ try {
   }
   assert.equal(exitCode, 0, `Gradle failed; inspect ${log}`)
   const apk = join(android, 'app/build/outputs/apk/debug/app-debug.apk')
+  const apkBytes = await readFile(apk)
+  const JSZip = clientRequire('jszip')
+  const archive = await JSZip.loadAsync(apkBytes)
+  const libraries = []
+  for (const entry of Object.values(archive.files)) {
+    if (entry.dir || !/^lib\/(arm64-v8a|x86_64)\/[^/]+\.so$/.test(entry.name)) continue
+    const bytes = await entry.async('nodebuffer')
+    libraries.push({ name: entry.name, sha256: sha(bytes), ...inspectNativeElf(bytes) })
+  }
+  manifest.nativeAlignment = {
+    libraries,
+    allCompliant: libraries.length > 0 && libraries.every(library => library.loadAligned && library.relroAligned),
+    zipAligned: false,
+  }
+  assert.ok(manifest.nativeAlignment.allCompliant, 'QA APK contains a native ELF library without 16 KB LOAD/RELRO alignment')
+  execFileSync(
+    join(process.env.ANDROID_HOME || 'C:/Users/mathi/AppData/Local/Android/Sdk', 'build-tools/36.0.0/zipalign.exe'),
+    ['-c', '-P', '16', '4', apk],
+    { stdio: 'pipe' },
+  )
+  manifest.nativeAlignment.zipAligned = true
   const archivedApk = join(output, 'app-debug.apk')
-  await writeFile(archivedApk, await readFile(apk))
+  await writeFile(archivedApk, apkBytes)
   manifest.apk = {
     path: archivedApk,
-    sha256: sha(await readFile(apk)),
+    sha256: sha(apkBytes),
     bytes: (await stat(apk)).size,
   }
   console.log(JSON.stringify(manifest.apk, null, 2))

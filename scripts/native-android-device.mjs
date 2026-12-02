@@ -19,6 +19,10 @@ export function verifyQaApk(gate, build, apk) {
   assert.equal(build.tlsVerificationDisabled, false)
   assert.equal(build.overlaysRestored, true)
   assert.equal(build.exitCode, 0)
+  assert.equal(build.nativeAlignment?.allCompliant, true)
+  assert.equal(build.nativeAlignment?.zipAligned, true)
+  assert.ok(build.nativeAlignment.libraries.length > 0)
+  assert.ok(build.nativeAlignment.libraries.every(library => library.loadAligned && library.relroAligned))
   assert.equal(build.apk.bytes, apk.length)
   assert.equal(build.apk.sha256, createHash('sha256').update(apk).digest('hex'))
 }

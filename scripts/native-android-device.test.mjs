@@ -33,6 +33,7 @@ test('APK must match the current live gate, client, API, certificate and bytes',
     tlsVerificationDisabled: false,
     overlaysRestored: true,
     exitCode: 0,
+    nativeAlignment: { allCompliant: true, zipAligned: true, libraries: [{ loadAligned: true, relroAligned: true }] },
     apk: {
       bytes: apk.length,
       sha256: createHash('sha256').update(apk).digest('hex'),
@@ -49,6 +50,9 @@ test('APK must match the current live gate, client, API, certificate and bytes',
   ])
     assert.throws(() => verifyQaApk(gate, { ...build, [key]: 'other' }, apk))
   assert.throws(() => verifyQaApk(gate, build, Buffer.from('old APK')))
+  assert.throws(() => verifyQaApk(gate, { ...build, nativeAlignment: undefined }, apk))
+  assert.throws(() => verifyQaApk(gate, { ...build, nativeAlignment: { ...build.nativeAlignment, zipAligned: false } }, apk))
+  assert.throws(() => verifyQaApk(gate, { ...build, nativeAlignment: { ...build.nativeAlignment, libraries: [{ loadAligned: false, relroAligned: true }] } }, apk))
   assert.throws(() =>
     verifyQaApk(gate, { ...build, tlsVerificationDisabled: true }, apk),
   )
