@@ -1,0 +1,463 @@
+{
+  "date": "2026-12-02",
+  "run": "14fd0674-a903-44e0-8486-49906dbdcf17",
+  "clientCommit": "f75a004d75a7f65bdafe2b03524056b1148fc2fb",
+  "apiCommit": "805a4207cb3e5df92035dc67274de864056523e0",
+  "applicationId": "com.lavozmisionera.qa",
+  "device": {
+    "model": "HONOR ELP-NX9",
+    "android": 16,
+    "pageSize": 4096
+  },
+  "apkSha256": "30de9ea02bf0a0d88c3f2022e5a8672dce868ed99a3672917093ec96c8a671d5",
+  "installedApkVerified": true,
+  "nativeAlignment": {
+    "libraries": [
+      {
+        "name": "lib/arm64-v8a/libandroidx.graphics.path.so",
+        "sha256": "41e9a793c43a0f4fddb19e33f346bace464f30f888ba7b9eaf96294ea115bfb6",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libanimation-decoder-gif.so",
+        "sha256": "1a36faccdc2df2d03b399bd20113768f04fe5f9c873c32974d89e588f63b6933",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libappmodules.so",
+        "sha256": "cf6696566d15591df9b911d9dce4e3977aabc1641150e1e946a2d3aa39768cf4",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libavif_android.so",
+        "sha256": "278211a4aa0fe5034aef8ef9717736242b3b6868708dcd1e1b6d941c5f05150c",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libbarhopper_v3.so",
+        "sha256": "ec09597e9eb3aee0eb55ae3366da0d4ba416f5aa35a1af0b3811f50ff46743a1",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libc++_shared.so",
+        "sha256": "3e852764502d06e0cf1080d532ae7c608b7649d946a3a9d7e84e3d4b7d683214",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libdatastore_shared_counter.so",
+        "sha256": "d3e48717c9aa147e0ab21063ba0e8e0211cabf8bf40b222640829519edbf58e1",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libexpo-modules-core.so",
+        "sha256": "668d264c1bf5ebcc97bccb5f528442f1fc066f4757ce438056b8837c233a10f9",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libfbjni.so",
+        "sha256": "a9e35ba55d3f956920281f519385f8a72475ee24819799cb08375fdd4cce2b22",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libgesturehandler.so",
+        "sha256": "276f4786259ac0965a42377559f099201245fe399e1abe44d4015322f5358de4",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libgifimage.so",
+        "sha256": "9f605249728da7091569772a38a4dde298ed48e1e73fed3da0e4b662ef38715c",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libhermestooling.so",
+        "sha256": "f691a1cc4e8e85340ab92f5c5a692a9f5566e9278454b352da097fdf9b59689b",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libhermesvm.so",
+        "sha256": "02430039489a47f7aacb9e1c505d3af8d6c04d8c453a94d8bc39f5e8bae4c448",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libimagepipeline.so",
+        "sha256": "1b377992e4256fa9398ec057722f84a359c7d588e570c8a41f51d930c19ece7d",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libjsi.so",
+        "sha256": "3b8cc60472b8e1a0d84df444c8bd4a7b1954fb3470c4c34fbac3615e847ed715",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libnative-filters.so",
+        "sha256": "4294b57460e70a6351ce7ae2733a79c088c907dfa54673a657227ec5bb669594",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libnative-imagetranscoder.so",
+        "sha256": "2aed28298a25afd52ac670cf9682398c6c7ba42a57195c01efd565e7ddfe17ca",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/liboboe.so",
+        "sha256": "979d14353e7e95de1047fbe7321da6c07bc47e30ee2b2cb8b57a1a58ef026587",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libonnxruntime.so",
+        "sha256": "5cc388800bdd737e401f716b5e31f3fafab28bf9d2c2bee3f150ed043c368021",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libreact-native-audio-api.so",
+        "sha256": "da11dad0cc4b17ad397096ddee47f4dc168a73d0f1522c1794d9a703ae2675ae",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libreact_codegen_rnscreens.so",
+        "sha256": "32429ce23a248c1887d87519b88378851fc2a4ebb41ba5c75416a5ec24f615d1",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libreact_codegen_safeareacontext.so",
+        "sha256": "163e834c4dddfd5dd8fc1bffac32fbc09f377910509f13e6f5385bf70f7d3d13",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libreactnative.so",
+        "sha256": "4e2ccf2e1d0859574e9d10c973a03446acc5bb0134a9ca6e26bc2a1cdf6053fd",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libreanimated.so",
+        "sha256": "d87ec79337a536ac6e132de615990d82b279096229f66772b17a77b3217e7159",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/librnscreens.so",
+        "sha256": "4d69217895f89a5dafc57ce5a3b8fa3dd592d428da3df6c2363e93d4e17a8ded",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libstatic-webp.so",
+        "sha256": "f3e5f9ab4f93f2a0a057285a2de9c93ba0ab59c76c22874d0356493ce283c4c7",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libworklets.so",
+        "sha256": "0df929a5f2c97c453504ce81162a315bad8530d9cb8c89402a582ca2892b580a",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      },
+      {
+        "name": "lib/arm64-v8a/libonnxruntimejsi.so",
+        "sha256": "047105acff3acb96b4f7e3ecdd85f09ce649b590ed5f66da27352fa790a94cd2",
+        "loadAlignments": [
+          "16384",
+          "16384",
+          "16384"
+        ],
+        "loadAligned": true,
+        "relroAligned": true
+      }
+    ],
+    "allCompliant": true,
+    "zipAligned": true
+  },
+  "apiIntegration": {
+    "passed": true,
+    "checks": [
+      "actual native login, independent device tokens, database-backed session and shared web identity",
+      "catalog snapshots, order, repeated occurrences, tones and durable offline restart without server writes",
+      "lost HTTP acknowledgement after a real commit replays the same UUID without a second proposal/history row",
+      "two independent native sessions produce a real 409; explicit cancellation/refresh/resubmission retains local music",
+      "Service applies the actual native proposal; SQL equals canonical merge, valid Service 0.1, manual elements and unique IDs preserved",
+      "account/church journal isolation and authenticated X-LVM-Account mismatch rejection",
+      "membership suspension blocks idempotent replay; header alone, fabricated, expired and revoked tokens cannot write",
+      "durable musical journal contains no device tokens, passwords or authentication session fields"
+    ],
+    "cleanup": {
+      "plans": 0,
+      "songs": 0,
+      "users": 0,
+      "churches": 0,
+      "sessions": 0
+    }
+  },
+  "observations": [
+    {
+      "name": "new-build-login-and-account-isolation",
+      "evidence": {
+        "client": "f75a004d75a7f65bdafe2b03524056b1148fc2fb",
+        "apkSha256": "30de9ea02bf0a0d88c3f2022e5a8672dce868ed99a3672917093ec96c8a671d5",
+        "nativeLibrariesAligned": 28,
+        "language": "es",
+        "previousAccountPackageVisible": false,
+        "savedList": "empty",
+        "visibleChurch": "Iglesia Android QA",
+        "visibleAnnex": "Anexo Android QA"
+      }
+    },
+    {
+      "name": "download-and-access-refresh-fixed",
+      "evidence": {
+        "screen": "Cultos sin conexión",
+        "savedButton": "Culto Android QA · Anexo Android QA",
+        "inventoryState": "Paquete guardado",
+        "registeredPackages": 1,
+        "recordKilobytesRounded": 3,
+        "contentRevision": 1,
+        "staleRevalidationWarning": false
+      }
+    },
+    {
+      "name": "full-package-content-rendered",
+      "evidence": {
+        "songTitle": "Alba Android QA",
+        "key": "D",
+        "section": "ESTROFA QA",
+        "literalText": "Sale el sol 😀 hoy",
+        "chords": [
+          "D",
+          "A"
+        ],
+        "announcement": "Bienvenida Android QA / Comunidad",
+        "sermon": "Mensaje Android QA / Esperanza",
+        "reading": "Capítulo Android QA / Lectura original autorizada para el ensayo físico sin conexión.",
+        "credit": "LVM QA",
+        "capture": "ui/package-content-online.xml"
+      }
+    },
+    {
+      "name": "package-reopened-after-real-process-stop-without-qa-network",
+      "evidence": {
+        "transport": "only the owned ADB reverse to the isolated QA server was removed; phone internet was not disabled",
+        "forceStop": true,
+        "loginRequiredAgain": false,
+        "cachedPackageVisible": true,
+        "songAndChords": [
+          "Alba Android QA",
+          "D",
+          "A",
+          "Sale el sol 😀 hoy"
+        ],
+        "announcement": "Comunidad",
+        "sermon": "Esperanza",
+        "reading": "Lectura original autorizada para el ensayo físico sin conexión.",
+        "credit": "LVM QA",
+        "capture": "ui/package-content-after-restart.xml",
+        "uiObservation": "generic connection/storage warning remains at top when QA API is unreachable"
+      }
+    },
+    {
+      "name": "offline-native-diagrams",
+      "evidence": {
+        "guitarLeftHanded": "D strings E,B,G,D,A,E; frets 2,3,2,open,muted,muted",
+        "keyboard": "D and A piano diagrams rendered; left-handed switch disabled",
+        "transport": "owned QA ADB reverse absent; general phone Internet unchanged",
+        "screenshots": "Private local captures; status notification portrait excluded from publication"
+      }
+    },
+    {
+      "name": "annex-revocation-and-presenter-export",
+      "evidence": {
+        "annexRevision": 2,
+        "onlineUi": "No tenés permiso para acceder a este culto; downloaded package removed",
+        "coldRestartQaTransportOffline": "No downloaded cults; no original content reappears",
+        "packageStorage": "Both versioned files raw:null tombstones; no active/staging payloads",
+        "sharing": "Native share sheet generated Service 0.1 JSON; copied only QA app cache file; cancelled chooser without external send; temp file removed",
+        "exportSha256": "3cb39567974d892402014c36375329ae740b3f7fef85f85dd6302fedd7334c36",
+        "presenter": "Real Electron isolated profile, network blocked, import 3 items, saved, restarted, preview verified; musical literal text and chord offsets preserved",
+        "limits": "No NDI/projector; no native musical journal conflict or first-open offline editor certification in this package-reader run; generic network/space message remains UX observation"
+      }
+    }
+  ],
+  "fixturesCleaned": true,
+  "complete": false,
+  "operatorReportedPassed": true,
+  "reviewRequired": "Physical evidence requires independent review; an operator boolean is not certification",
+  "presenter": {
+    "passed": true,
+    "serviceFileSha256": "3cb39567974d892402014c36375329ae740b3f7fef85f85dd6302fedd7334c36",
+    "presenterArtifacts": {
+      "build/electron/index.js": "d614e0104b3d8a99787c71b86abe5f2024db2e2db9682e462fb23c10f8c8ca22",
+      "public/build/bundle.js": "172309e49913caed5539fb9308a57485d4436fffaa5d9ff892d12e153322195e"
+    },
+    "profileIsolated": true,
+    "networkBlocked": true,
+    "restarted": true,
+    "previewVerified": true,
+    "physicalProjectorOrNDI": false,
+    "installedSignedRelease": false
+  },
+  "productionChanged": false,
+  "merged": false,
+  "limitations": [
+    "QA server reachability was removed using only its owned ADB reverse; LTE/Internet remained available.",
+    "First-open offline musical editing, conflict resolution in this APK, physical pedal, Keystore filesystem audit, projector/NDI, signed distribution and other devices are not certified by this run.",
+    "Network failure still uses a generic connection/storage message.",
+    "Screenshots retained privately: Android status notification can include a personal portrait. Only app UI XML and fixture data are published."
+  ]
+}
