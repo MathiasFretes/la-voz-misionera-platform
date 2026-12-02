@@ -1,0 +1,19 @@
+{
+  "runId": "9287df4f-6a1b-485a-bfbf-b1e5614d1e84",
+  "commit": "e6f16d8d9f9e27e357815de72ed41644b6449d0a",
+  "clientCommit": "e6cdc47183893c7146634e954ab16acf5fc600bc",
+  "clientSourceSha256": "fb36a1faf8ba8a53a18dac72f20df04f08df516dd0bd3971620fa1765cfe52d4",
+  "nativeSourceSha256": {
+    "nativeServicePackages": "496f35bfd3fe90a9c70f338341e5f95509b266a189a96a789498804e8ace9f9b",
+    "nativePackageAccess": "e34ba7668dab9d3b2b76cbb4ad3f35cb414b8217a857e47d49e51906564a23cb",
+    "packageFileStorage": "afd94b0d3fe699a138e259fed7b1f1a196a53b267b826fd3c51e974daeed71f7",
+    "deviceBackend": "c1af702957f380d0cc255dad936805305d382320bb6c0be09cd4baad3cdb004e",
+    "serviceSongDocument": "ab8b9638cde999ddbfcfb5eab20712a964618b78dacf6990eaa1ccc4bcbc93ac",
+    "worshipExchange": "31f52400af49331fafb800e80348397b7ef39db4d69f3360fd951819d36b59eb",
+    "offlineWorshipEditor": "821653dd53eca19fb0a489df5f8504ffe41c10023113aacd31d1450c772d10fb"
+  },
+  "passed": true,
+  "productionAccess": false,
+  "qaRoot": "/tmp/lvm-offline-qa-9287df4f-6a1b-485a-bfbf-b1e5614d1e84",
+  "temporarySourceRemoved": true
+}
