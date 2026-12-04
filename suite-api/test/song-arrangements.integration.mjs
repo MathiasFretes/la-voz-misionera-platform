@@ -673,6 +673,14 @@ try {
       journalProvenance.map((row) => [row.ordinal, row.revision]),
       [[1, 3]],
     )
+    const finalApplied = ok(
+      await request(`churches/${c}/services/${service}/worship/apply`, admin, {
+        revision: resolvedSaved.exchange.revision,
+        serviceRevision: resolvedSaved.exchange.serviceRevision,
+      }),
+    )
+    assert.equal(finalApplied.service.items.length, 3)
+    assert.deepEqual(finalApplied.service.items[0], record.service.items[0])
     reopened.dispose()
     console.log(
       'PASS Worship version journal against real API/PostgreSQL: bound annex context, wrong-annex rejection, durable mixed selections, offline restart, exact UUID, structured export and verified sparse provenance',
