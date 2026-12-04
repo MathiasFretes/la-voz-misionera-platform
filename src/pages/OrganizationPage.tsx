@@ -1,5 +1,6 @@
 import { ChurchAdministration } from '../features/auth/ChurchAdministration'
 import { useSuiteUser } from '../features/auth/SuiteAuth'
+import { OrganizationStructure } from '../features/organization/OrganizationStructure'
 
 export function OrganizationPage() {
   const user = useSuiteUser()
@@ -12,6 +13,7 @@ export function OrganizationPage() {
         global={false}
         memberships={user?.memberships || []}
       />
+      <OrganizationStructure />
     </section>
   )
 }

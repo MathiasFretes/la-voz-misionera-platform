@@ -1,6 +1,30 @@
 @import '../design-system/brand/identity.css';
 @import url('../design-system/tokens.css');
 
+.organization-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--lvm-space-6);
+  align-items: start;
+}
+.organization-grid > *,
+.organization-node {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.organization-node {
+  padding: var(--lvm-space-3);
+  border-inline-start: 2px solid var(--lvm-border);
+}
+.organization-grid li {
+  margin-block: var(--lvm-space-3);
+}
+@media (max-width: 850px) {
+  .organization-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .song-review-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
