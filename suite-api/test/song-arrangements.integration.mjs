@@ -637,7 +637,7 @@ try {
       ['x'.repeat(5000) + ' ', 200],
       ['x'.repeat(5000) + '\t', 400],
     ]) {
-      const boundary = structuredClone(doc)
+      const boundary = globalThis.structuredClone(doc)
       boundary.song.sections[0].lines[0] = { text, chords: [] }
       let clientAccepted = true
       try {
