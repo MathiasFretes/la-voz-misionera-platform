@@ -8,8 +8,6 @@ project="lvm-m10-$(basename "$LVM_QA_SECRET_DIR" | tr '[:upper:]' '[:lower:]' | 
 export LVM_QA_IMAGE="$project-api"
 cat > "$LVM_QA_SECRET_DIR/compose.yaml" <<'YAML'
 services:
-  api-off:
-    ports: ['127.0.0.1:4319:4318']
   check:
     volumes:
       - '${LVM_QA_SECRET_DIR}:/qa-output'
@@ -49,7 +47,7 @@ compose run --rm check test/church-identity.mjs
 cp "$LVM_QA_SECRET_DIR/m10-api-results.json" test-results/m10/api-results.json
 node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 5196 --strictPort > test-results/m10/preview.log 2>&1 &
 preview_pid=$!
-LVM_M10_BROWSER_FIXTURE="$LVM_QA_SECRET_DIR/m10-browser.json" node scripts/verify-organization-ui.mjs
+LVM_M10_API_CONTAINER="$(compose ps -q api-off)" LVM_M10_BROWSER_FIXTURE="$LVM_QA_SECRET_DIR/m10-browser.json" node scripts/verify-organization-ui.mjs
 compose exec -T postgres pg_dump -U lvm_owner -d lvm_worship -Fc > "$LVM_QA_SECRET_DIR/m10.dump"
 sha256sum "$LVM_QA_SECRET_DIR/m10.dump" | cut -d' ' -f1 > test-results/m10/synthetic-backup.sha256
 compose exec -T postgres createdb -U lvm_owner --template=template0 lvm_m10_restored

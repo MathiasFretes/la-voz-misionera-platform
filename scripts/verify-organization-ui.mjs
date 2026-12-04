@@ -1,5 +1,6 @@
 import { URL } from 'node:url'
 import { setTimeout as delay } from 'node:timers/promises'
+import { execFile } from 'node:child_process'
 import assert from 'node:assert/strict'
 import process from 'node:process'
 import console from 'node:console'
@@ -10,8 +11,37 @@ const fixture = JSON.parse(
   await readFile(process.env.LVM_M10_BROWSER_FIXTURE, 'utf8'),
 )
 assert.equal(fixture.qa, true)
-assert.equal(fixture.api, 'http://127.0.0.1:4319')
+assert.equal(fixture.api, 'http://api-off:4318')
 assert.equal(fixture.origin, 'https://lvm-qa.invalid')
+const apiContainer = process.env.LVM_M10_API_CONTAINER
+assert.match(apiContainer || '', /^[a-f0-9]{64}$/)
+// Keep Docker's internal network intact: send synthetic requests over stdin,
+// never publish the API or place cookies in command-line arguments.
+const transport = `let raw='';for await(const chunk of process.stdin)raw+=chunk;
+const input=JSON.parse(raw);const response=await fetch('http://127.0.0.1:4318'+input.path,input.init);
+console.log(JSON.stringify({status:response.status,body:await response.text()}));`
+async function qaFetch(path, init) {
+  assert.ok(path.startsWith('/api/'))
+  const result = await new Promise((resolve, reject) => {
+    const child = execFile(
+      'docker',
+      [
+        'exec',
+        '-i',
+        apiContainer,
+        'node',
+        '--input-type=module',
+        '-e',
+        transport,
+      ],
+      { maxBuffer: 2 * 1024 * 1024 },
+      (error, stdout) => (error ? reject(error) : resolve(stdout)),
+    )
+    child.stdin.end(JSON.stringify({ path, init }))
+  })
+  const response = JSON.parse(result)
+  return new globalThis.Response(response.body, { status: response.status })
+}
 const origin = 'http://127.0.0.1:5196',
   output = 'test-results/m10'
 await mkdir(output, { recursive: true })
@@ -34,21 +64,18 @@ try {
     const body = req.postData()
     const data = body ? JSON.parse(body) : null
     if (url.pathname.endsWith('/mutate_organization')) operations.push(data)
-    const response = await globalThis.fetch(
-      fixture.api + url.pathname + url.search,
-      {
-        method: req.method(),
-        headers: {
-          Origin: fixture.origin,
-          'Content-Type': 'application/json',
-          Cookie: fixture.global.cookie,
-          ...(req.headers()['x-lvm-account']
-            ? { 'X-LVM-Account': req.headers()['x-lvm-account'] }
-            : {}),
-        },
-        body: body || undefined,
+    const response = await qaFetch(url.pathname + url.search, {
+      method: req.method(),
+      headers: {
+        Origin: fixture.origin,
+        'Content-Type': 'application/json',
+        Cookie: fixture.global.cookie,
+        ...(req.headers()['x-lvm-account']
+          ? { 'X-LVM-Account': req.headers()['x-lvm-account'] }
+          : {}),
       },
-    )
+      body: body || undefined,
+    })
     const text = await response.text()
     if (
       loseAcknowledgement &&
@@ -145,24 +172,21 @@ try {
   await save()
 
   const latest = operations.at(-1)
-  const competing = await globalThis.fetch(
-    fixture.api + '/api/data/rpc/mutate_organization',
-    {
-      method: 'POST',
-      headers: {
-        Origin: fixture.origin,
-        'Content-Type': 'application/json',
-        Cookie: fixture.global.cookie,
-        'X-LVM-Account': fixture.global.id,
-      },
-      body: JSON.stringify({
-        ...latest,
-        p_operation_id: randomUUID(),
-        p_expected_revision: latest.p_expected_revision + 1,
-        p_payload: { name: 'Edición otra sesión', status: 'active' },
-      }),
+  const competing = await qaFetch('/api/data/rpc/mutate_organization', {
+    method: 'POST',
+    headers: {
+      Origin: fixture.origin,
+      'Content-Type': 'application/json',
+      Cookie: fixture.global.cookie,
+      'X-LVM-Account': fixture.global.id,
     },
-  )
+    body: JSON.stringify({
+      ...latest,
+      p_operation_id: randomUUID(),
+      p_expected_revision: latest.p_expected_revision + 1,
+      p_payload: { name: 'Edición otra sesión', status: 'active' },
+    }),
+  })
   assert.equal(competing.status, 200)
   await page
     .getByLabel('Nombre del ministerio')

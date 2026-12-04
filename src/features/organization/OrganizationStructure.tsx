@@ -22,7 +22,11 @@ const text = (error: unknown) =>
   error instanceof Error ? error.message : 'No se pudo completar la operación.'
 export function OrganizationStructure() {
   const user = useSuiteUser()
-  const [scopes, setScopes] = useState<OrganizationScope[]>([])
+  const [scopeResult, setScopeResult] = useState<{
+    userId: string
+    rows: OrganizationScope[]
+  } | null>(null)
+  const scopes = scopeResult?.userId === user?.id ? scopeResult?.rows || [] : []
   const [selected, setSelected] = useState('')
   const [error, setError] = useState('')
   useEffect(() => {
@@ -31,14 +35,14 @@ export function OrganizationStructure() {
     organizationRpc<OrganizationScope[]>(user.id, 'list_organization_scopes')
       .then((rows) => {
         if (active) {
-          setScopes(rows)
+          setScopeResult({ userId: user.id, rows })
           setSelected('')
           setError('')
         }
       })
       .catch((error) => {
         if (active) {
-          setScopes([])
+          setScopeResult({ userId: user.id, rows: [] })
           setSelected('')
           setError(text(error))
         }

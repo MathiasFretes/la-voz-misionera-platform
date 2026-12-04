@@ -12,7 +12,7 @@ import {
   organizationRpc,
   type OrganizationOperation,
 } from './organizationRepository'
-const user = { id: 'user-a', role: 'admin', email: 'synthetic@example.com' }
+let user = { id: 'user-a', role: 'admin', email: 'synthetic@example.com' }
 vi.mock('../auth/SuiteAuth', () => ({ useSuiteUser: () => user }))
 vi.mock('./organizationRepository', async (original) => ({
   ...(await original<typeof import('./organizationRepository')>()),
@@ -33,6 +33,7 @@ const empty = () => ({
   history: [],
 })
 beforeEach(() => {
+  user = { id: 'user-a', role: 'admin', email: 'synthetic@example.com' }
   vi.resetAllMocks()
   sessionStorage.clear()
   vi.mocked(organizationRpc).mockImplementation(async (_user, name) =>
@@ -62,6 +63,54 @@ const submit = () =>
   fireEvent.submit(
     screen.getByRole('button', { name: 'Guardar registro' }).closest('form')!,
   )
+
+it('hides previous account scopes immediately while the new account authorization is pending', async () => {
+  let release!: (value: never) => void
+  vi.mocked(organizationRpc).mockImplementation(async (account, name) => {
+    if (name === 'list_organization_scopes')
+      return account === 'user-a'
+        ? ([scope] as never)
+        : new Promise((resolve) => {
+            release = resolve
+          })
+    return {
+      ...empty(),
+      ministries: [
+        {
+          id: 'old',
+          name: 'Private account A ministry',
+          status: 'active',
+          revision: 1,
+        },
+      ],
+    } as never
+  })
+  const view = render(<OrganizationStructure />)
+  await waitFor(() =>
+    expect(
+      screen.getByLabelText('Ámbito organizacional').querySelectorAll('option')
+        .length,
+    ).toBe(2),
+  )
+  fireEvent.change(screen.getByLabelText('Ámbito organizacional'), {
+    target: { value: 'church-a:annex-a' },
+  })
+  await screen.findByRole('heading', {
+    name: 'Private account A ministry · Activo',
+  })
+  user = { ...user, id: 'user-b' }
+  view.rerender(<OrganizationStructure />)
+  expect(
+    screen.queryByRole('heading', {
+      name: 'Private account A ministry · Activo',
+    }),
+  ).toBeNull()
+  expect(
+    screen.queryByRole('option', { name: 'Iglesia QA · Anexo QA' }),
+  ).toBeNull()
+  await waitFor(() => expect(release).toBeTypeOf('function'))
+  release([] as never)
+})
 
 it('never sends or announces a write when local persistence fails', async () => {
   await open()

@@ -260,6 +260,7 @@ try {
   let data = ok(await get(admin))
   assert.equal(data.members[0].user_id, member.id)
   assert.equal(data.members[0].role, 'responsible')
+  deny(await get(member))
   assert.equal(data.teams[0].revision, 2)
   deny(
     await rpc(
@@ -516,7 +517,7 @@ try {
     '/qa-output/m10-browser.json',
     JSON.stringify({
       qa: true,
-      api: 'http://127.0.0.1:4319',
+      api: 'http://api-off:4318',
       origin: process.env.LVM_ORIGIN,
       global,
       admin,
