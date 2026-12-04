@@ -1,0 +1,169 @@
+{
+  "passed": true,
+  "checks": [
+    "Browser created revision 1 through real HTTPS API/PostgreSQL",
+    "Browser draft survives reload and a real stale revision returns 409 without overwriting it",
+    "Explicit historical choice saved revision 3; revisions 1/2 and approved service/manual item remain unchanged"
+  ],
+  "sourceCommit": "4872ccb6f400ca7519ac2c61c1c9ed94bc62ac81",
+  "archiveSha256": "d2c0757c89a044839f3a8e8d3c02adcd77bf69f6fe5ee452853ddf02dd98bdf3",
+  "realBrowser": true,
+  "realPostgres": true,
+  "selfSignedQaTls": true,
+  "productionAccess": false,
+  "nativeAuthEnabled": false,
+  "qaClusterRemoved": true,
+  "metadata": [
+    {
+      "method": "GET",
+      "path": "/api/auth/session",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/signup",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_church",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_annex",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/mutate_editor_song",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/session",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/list_churches",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/list_annexes",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/churches/feed4409-bab6-4b89-98df-349adcac9a8b/services",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/list_song_arrangements",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/data/songs",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_song_arrangement",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/list_song_arrangements",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/list_song_arrangements",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/churches/feed4409-bab6-4b89-98df-349adcac9a8b/services/qa-ee2b90c2-01d0-4f3e-af2a-0a7b4213bd5b",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_service_offline_settings",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_worship_arrangements",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/churches/feed4409-bab6-4b89-98df-349adcac9a8b/services/qa-ee2b90c2-01d0-4f3e-af2a-0a7b4213bd5b/worship/apply",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/session",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/list_churches",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/list_annexes",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/churches/feed4409-bab6-4b89-98df-349adcac9a8b/services",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/list_song_arrangements",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_song_arrangement",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_song_arrangement",
+      "status": 409
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/get_song_arrangement_versions",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_song_arrangement",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/list_song_arrangements",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/get_song_arrangement_versions",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/churches/feed4409-bab6-4b89-98df-349adcac9a8b/services",
+      "status": 200
+    }
+  ],
+  "errors": []
+}

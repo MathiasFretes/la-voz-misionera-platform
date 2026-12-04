@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "0.1",
+  "id": "native-android-d89acb72-b54a-483b-8fba-1ed345be2e03-0",
+  "title": "Culto Android QA",
+  "startsAt": "2026-12-01T12:00:00Z",
+  "setlist": {
+    "id": "set-native-android-d89acb72-b54a-483b-8fba-1ed345be2e03-0",
+    "name": "Ensayo Android QA"
+  },
+  "items": [
+    {
+      "id": "offline-song",
+      "kind": "SONG",
+      "song": {
+        "id": "f212d8cd-440b-4c55-b516-a3077d715d9e",
+        "key": "D",
+        "title": "Alba Android QA",
+        "sections": [
+          {
+            "kind": "verse",
+            "label": "Estrofa QA",
+            "lines": [
+              {
+                "text": "Sale el sol 😀 hoy",
+                "chords": [
+                  {
+                    "index": 0,
+                    "symbol": "D"
+                  },
+                  {
+                    "index": 15,
+                    "symbol": "A"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "welcome",
+      "kind": "ANNOUNCEMENT",
+      "announcement": {
+        "body": "Comunidad",
+        "title": "Bienvenida Android QA"
+      }
+    },
+    {
+      "id": "message",
+      "kind": "SERMON",
+      "sermon": {
+        "body": "Esperanza",
+        "title": "Mensaje Android QA"
+      }
+    }
+  ]
+}

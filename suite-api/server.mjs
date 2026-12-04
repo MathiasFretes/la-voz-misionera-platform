@@ -12,6 +12,7 @@ import {
   newToken,
   tokenHash,
   signDatabaseToken,
+  assertAccountBinding,
 } from './security.mjs'
 
 const origin = new URL(process.env.LVM_ORIGIN).origin
@@ -64,6 +65,11 @@ const functions = new Set([
   'save_annex_membership',
   'get_service_offline_settings',
   'save_service_offline_settings',
+  'list_song_arrangements',
+  'get_song_arrangement_versions',
+  'save_song_arrangement',
+  'save_worship_arrangements',
+  'get_worship_arrangement_occurrences',
 ])
 
 function reply(res, status, body, headers = {}) {
@@ -478,6 +484,7 @@ const server = createServer(async (req, res) => {
       )
         throw fail(405, 'Method not allowed')
       const user = await currentUser(req)
+      assertAccountBinding(req.headers['x-lvm-account'], user)
       const claims = {
         role: user ? 'lvm_user' : 'lvm_anon',
         ...(user ? { sub: user.id } : {}),

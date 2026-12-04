@@ -1,0 +1,5 @@
+Untagged: lvm-suite-lvm-suite-integrationpummxx-api:latest
+Deleted: sha256:01d13a7048039f0dcb8496cd65abcd93e2828475c7b6834f5b27d105e4fb6ddc
+Untagged: lvm-suite-lvm-suite-integrationmrvb29-api:latest
+Deleted: sha256:f28c2d4d5f1db9f1fbaf121de61b57d4fc5ca0fdb38127a8672504857d53ee14
+PASS: both exact QA projects have no containers or networks; QA image tags and temporary sources removed

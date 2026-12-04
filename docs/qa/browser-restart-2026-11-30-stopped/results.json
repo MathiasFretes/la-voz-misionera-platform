@@ -1,0 +1,61 @@
+{
+  "passed": false,
+  "checks": [],
+  "sourceCommit": "07448cfea9782319245d307a12f8e33cd4064ad7",
+  "uiCommit": "c86b17f009e4d29c22f52b06e8a4a96529be2a2f",
+  "uiMode": "worship",
+  "archiveSha256": "b83f240fbe57a8b7490c421202e09abb313b6fdb157165d2f61d826f67483c69",
+  "uiIndexSha256": "069f761ab3906b99a014b7f2d83b2a579ee6fc35a6accbb93ca324b603adf6ee",
+  "realBrowser": true,
+  "realPostgres": true,
+  "selfSignedQaTls": true,
+  "qaCertificateSpki": "LjTnBXSg1fV3WmzcdvtaqyAwkKnnfKSfHdvItPtQG+A=",
+  "productionAccess": false,
+  "nativeAuthEnabled": false,
+  "qaClusterRemoved": true,
+  "browserRestarts": 0,
+  "browserProfileRemoved": true,
+  "metadata": [
+    {
+      "method": "POST",
+      "path": "/api/auth/signup",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_church",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_annex",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/mutate_editor_song",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_song_arrangement",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_song_arrangement",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/churches/43655821-1707-4ca1-94f6-cee32be14065/services/qa-worship-47baf799-273a-4d5f-a345-0e0c30eace6d",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_service_offline_settings",
+      "status": 200
+    }
+  ],
+  "errors": []
+}

@@ -18,6 +18,11 @@ function Navigation({ close }: { close?: () => void }) {
       <Link to="/services" onClick={close}>
         Servicios
       </Link>
+      {import.meta.env.VITE_SERVICE_PLANNING === 'church' && (
+        <Link to="/arrangements" onClick={close}>
+          Arreglos musicales
+        </Link>
+      )}
       {import.meta.env.VITE_SERVICE_AUTH === '1' && canReviewSongs(user) && (
         <Link to="/song-review" onClick={close}>
           Revisión de canciones

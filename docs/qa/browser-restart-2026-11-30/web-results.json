@@ -1,0 +1,235 @@
+{
+  "passed": true,
+  "checks": [
+    "The actual Worship build requests the JSON session endpoint at the isolated same-origin /api/auth/session",
+    "Real Worship route selected historical version 1 while revision 2 exists, duplicated and transposed it, and added a plain catalog song",
+    "Full Chromium shutdown/relaunch with the same QA profile restored the HttpOnly session, offline shell and exact pending UUID/generation/arrangement snapshots before reconnecting",
+    "Prepared shell reloaded with Chromium offline; pending mixed proposal reconnected to real PostgreSQL with exact historical provenance and keys G/A/D",
+    "A concurrent writer caused HTTP 409; explicit cancellation/context refresh retained local edits and pinned historical versions in revision 3",
+    "Real Service incorporation retained its manual announcement and applied all three musical occurrences",
+    "Explicit legacy draft preview/replacement preserved source bytes, local notes and transposed snapshot across reload without sending or changing the approved server proposal",
+    "A second full Chromium restart offline preserved the recovered local draft, private notes and original source bytes without queuing or changing the approved server plan"
+  ],
+  "sourceCommit": "76b8e893560341c4b6583a3f418a353bd343e439",
+  "uiCommit": "c86b17f009e4d29c22f52b06e8a4a96529be2a2f",
+  "uiMode": "worship",
+  "archiveSha256": "4075d9a0e2d68e0e63c596d56d0197dcdd4095ae976c7d65f7d73edcdc24df56",
+  "uiIndexSha256": "e57b609a7988c918e0314249aea91a7edc25af574b8b6537c3449ff4a6b64b75",
+  "realBrowser": true,
+  "realPostgres": true,
+  "selfSignedQaTls": true,
+  "qaCertificateSpki": "HDXwxtdnocJeQCGKPIX+iYpXoI93q/Vv4PY1SQWhd3Y=",
+  "productionAccess": false,
+  "nativeAuthEnabled": false,
+  "qaClusterRemoved": true,
+  "browserRestarts": 2,
+  "browserProfileRemoved": true,
+  "metadata": [
+    {
+      "method": "GET",
+      "path": "/api/auth/session",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/data/songs",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/signup",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_church",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_annex",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/mutate_editor_song",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_song_arrangement",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_song_arrangement",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/churches/982cd258-dddb-4200-8f70-00e4531bdaf1/services/qa-worship-68be1758-17c4-4350-93ee-36e1a9047187",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_service_offline_settings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/session",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/data/users",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/data/songs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/churches/982cd258-dddb-4200-8f70-00e4531bdaf1/services/qa-worship-68be1758-17c4-4350-93ee-36e1a9047187/worship",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/get_service_offline_settings",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/list_song_arrangements",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/get_service_offline_settings",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/get_song_arrangement_versions",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/session",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/session",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_worship_arrangements",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/data/users",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/churches/982cd258-dddb-4200-8f70-00e4531bdaf1/services/qa-worship-68be1758-17c4-4350-93ee-36e1a9047187/worship",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/get_worship_arrangement_occurrences",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_worship_arrangements",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_worship_arrangements",
+      "status": 409
+    },
+    {
+      "method": "GET",
+      "path": "/api/churches/982cd258-dddb-4200-8f70-00e4531bdaf1/services/qa-worship-68be1758-17c4-4350-93ee-36e1a9047187/worship",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/churches/982cd258-dddb-4200-8f70-00e4531bdaf1/services/qa-worship-68be1758-17c4-4350-93ee-36e1a9047187/worship",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/data/songs",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/save_worship_arrangements",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/churches/982cd258-dddb-4200-8f70-00e4531bdaf1/services/qa-worship-68be1758-17c4-4350-93ee-36e1a9047187/worship",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/churches/982cd258-dddb-4200-8f70-00e4531bdaf1/services/qa-worship-68be1758-17c4-4350-93ee-36e1a9047187/worship",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/data/rpc/get_worship_arrangement_occurrences",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/churches/982cd258-dddb-4200-8f70-00e4531bdaf1/services/qa-worship-68be1758-17c4-4350-93ee-36e1a9047187/worship/apply",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/churches/982cd258-dddb-4200-8f70-00e4531bdaf1/services/qa-worship-68be1758-17c4-4350-93ee-36e1a9047187/worship",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/session",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/data/songs",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/data/users",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/session",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/churches/982cd258-dddb-4200-8f70-00e4531bdaf1/services/qa-worship-68be1758-17c4-4350-93ee-36e1a9047187/worship",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/data/users",
+      "status": 200
+    }
+  ],
+  "errors": []
+}

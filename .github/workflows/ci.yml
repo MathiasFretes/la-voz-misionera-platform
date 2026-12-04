@@ -2,10 +2,35 @@ name: Platform
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, 'claude/w2-integration-review-*']
   pull_request:
 
 jobs:
+  paired-worship-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - uses: actions/checkout@v4
+        with:
+          repository: MathiasFretes/lvm-worship
+          ref: 9cca773b33ec6b7f851c80ac29a94a924c2184bb
+          path: worship-contract
+      - name: Bundle the exact Worship client with provenance
+        run: node scripts/build-worship-contract-client.mjs worship-contract 9cca773b33ec6b7f851c80ac29a94a924c2184bb
+      - name: Synthetic client API and PostgreSQL contract regression
+        run: sh suite-api/test/run-client-contract-isolated.sh 2>&1 | tee test-results/client-contract/integration.log
+      - name: Preserve paired contract evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paired-worship-contract
+          path: test-results/client-contract/
+
   church-planning:
     runs-on: ubuntu-latest
     services:
@@ -28,6 +53,7 @@ jobs:
       - run: npm run build:suite-api
       - run: git diff --exit-code -- suite-api/service-record.mjs suite-api/worship-contract.mjs
       - run: npm run test:suite-api
+      - run: npm run test:native-gate-context
       - name: Verify church schema, authorization, concurrency controls and idempotency
         run: |
           for migration in suite-api/schema/*.sql; do
@@ -39,6 +65,7 @@ jobs:
           docker exec -i ${{ job.services.postgres.id }} psql -U lvm_owner -d lvm_planning_ci -v ON_ERROR_STOP=1 < suite-api/test/editor-transactions.sql
           docker exec -i ${{ job.services.postgres.id }} psql -U lvm_owner -d lvm_planning_ci -v ON_ERROR_STOP=1 < suite-api/test/editor-revisions.sql
           docker exec -i ${{ job.services.postgres.id }} psql -U lvm_owner -d lvm_planning_ci -v ON_ERROR_STOP=1 < suite-api/test/editor-draft-lifecycle.sql
+          docker exec -i ${{ job.services.postgres.id }} psql -U lvm_owner -d lvm_planning_ci -v ON_ERROR_STOP=1 < suite-api/test/song-arrangements.sql
           docker exec -i ${{ job.services.postgres.id }} psql -U lvm_owner -d lvm_planning_ci -v ON_ERROR_STOP=1 < suite-api/schema/012_editor_transactions.down.sql
           docker exec -i ${{ job.services.postgres.id }} psql -U lvm_owner -d lvm_planning_ci -v ON_ERROR_STOP=1 < suite-api/test/editor-rollback.sql
           docker exec -i ${{ job.services.postgres.id }} psql -U lvm_owner -d lvm_planning_ci -v ON_ERROR_STOP=1 < suite-api/schema/012_editor_transactions.sql
@@ -60,6 +87,16 @@ jobs:
         with:
           name: offline-service-administration-qa
           path: test-results/offline-service-ui/
+      - name: Arrangement catalog and conflict resolution browser gate (local fixture API)
+        run: |
+          node node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 5194 --strictPort &
+          node scripts/verify-arrangements-ui.mjs
+      - name: Upload arrangement UI evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arrangement-administration-qa
+          path: test-results/arrangements-ui/
       - run: npm run test:planning-journal
       - name: Official suite integration and native activation modes (isolated Docker PostgreSQL)
         run: sh suite-api/test/run-isolated.sh

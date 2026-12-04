@@ -7,4 +7,5 @@ coverage/
 !.env.example
 playwright-report/
 test-results/
+/suite-api/test/arrangement-client.mjs
 fixtures/*.project

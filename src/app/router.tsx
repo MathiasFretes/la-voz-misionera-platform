@@ -15,6 +15,7 @@ import { ContentPage } from '../pages/ContentPage'
 import { SuiteAuth, GlobalAdministration } from '../features/auth/SuiteAuth'
 import { OrganizationPage } from '../pages/OrganizationPage'
 import { SongReviewPage } from '../pages/SongReviewPage'
+import { ArrangementsPage } from '../pages/ArrangementsPage'
 import {
   PlanningProvider,
   PlanningRoute,
@@ -110,6 +111,15 @@ const songReviewRoute = createRoute({
   path: '/song-review',
   component: SongReviewPage,
 })
+const arrangementsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/arrangements',
+  component: () => (
+    <PlanningRoute>
+      <ArrangementsPage />
+    </PlanningRoute>
+  ),
+})
 
 export const router = createRouter({
   basepath: import.meta.env.VITE_SERVICE_BASEPATH || '/',
@@ -124,6 +134,7 @@ export const router = createRouter({
     contentRoute,
     organizationRoute,
     songReviewRoute,
+    arrangementsRoute,
   ]),
 })
 

@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "serviceFileSha256": "3cb39567974d892402014c36375329ae740b3f7fef85f85dd6302fedd7334c36",
+  "presenterArtifacts": {
+    "build/electron/index.js": "d614e0104b3d8a99787c71b86abe5f2024db2e2db9682e462fb23c10f8c8ca22",
+    "public/build/bundle.js": "172309e49913caed5539fb9308a57485d4436fffaa5d9ff892d12e153322195e"
+  },
+  "profileIsolated": true,
+  "networkBlocked": true,
+  "restarted": true,
+  "previewVerified": true,
+  "physicalProjectorOrNDI": false,
+  "installedSignedRelease": false
+}

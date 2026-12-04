@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "0.1",
+  "serviceId": "qa-worship-68be1758-17c4-4350-93ee-36e1a9047187",
+  "setlistId": "qa-set",
+  "name": "QA",
+  "songs": [
+    {
+      "key": "C",
+      "title": "Original LVM QA real",
+      "songId": "eeba5d0c-f21e-40ec-bb3a-46c43b346f3a",
+      "sections": [
+        {
+          "kind": "verse",
+          "label": "Estrofa",
+          "lines": [
+            {
+              "text": "😀 [literal] Cantamos en comunidad",
+              "chords": [
+                {
+                  "index": 3,
+                  "symbol": "C/E"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "arrangement": [
+        1
+      ]
+    },
+    {
+      "key": "A",
+      "title": "Original LVM QA real",
+      "songId": "eeba5d0c-f21e-40ec-bb3a-46c43b346f3a",
+      "sections": [
+        {
+          "kind": "verse",
+          "label": "Estrofa",
+          "lines": [
+            {
+              "text": "😀 [literal] Cantamos en comunidad",
+              "chords": [
+                {
+                  "index": 3,
+                  "symbol": "A/C#"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "arrangement": [
+        1
+      ]
+    },
+    {
+      "songId": "original_lvm_qa_real",
+      "title": "Original LVM QA real",
+      "key": "D",
+      "arrangement": [
+        1
+      ],
+      "sections": [
+        {
+          "kind": "verse",
+          "label": "Verse",
+          "lines": [
+            {
+              "text": "Cantamos en comunidad",
+              "chords": [
+                {
+                  "symbol": "D/F#",
+                  "index": 0
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

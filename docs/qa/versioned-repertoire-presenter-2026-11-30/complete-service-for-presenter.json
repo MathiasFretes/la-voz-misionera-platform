@@ -1,0 +1,98 @@
+{
+  "id": "qa-worship-277759c2-c572-4cdf-88c3-bec3b1b8c506",
+  "items": [
+    {
+      "id": "manual",
+      "kind": "ANNOUNCEMENT",
+      "announcement": {
+        "body": "Conservar",
+        "title": "Manual"
+      }
+    },
+    {
+      "id": "lvm-worship:qa-worship-277759c2-c572-4cdf-88c3-bec3b1b8c506:1",
+      "kind": "SONG",
+      "song": {
+        "id": "2299e62d-5f31-41e9-954c-f754c8a8a8de",
+        "key": "C",
+        "title": "Original LVM QA real",
+        "sections": [
+          {
+            "kind": "verse",
+            "label": "Estrofa",
+            "lines": [
+              {
+                "text": "😀 [literal] Cantamos en comunidad",
+                "chords": [
+                  {
+                    "index": 3,
+                    "symbol": "C/E"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lvm-worship:qa-worship-277759c2-c572-4cdf-88c3-bec3b1b8c506:2",
+      "kind": "SONG",
+      "song": {
+        "id": "2299e62d-5f31-41e9-954c-f754c8a8a8de",
+        "key": "A",
+        "title": "Original LVM QA real",
+        "sections": [
+          {
+            "kind": "verse",
+            "label": "Estrofa",
+            "lines": [
+              {
+                "text": "😀 [literal] Cantamos en comunidad",
+                "chords": [
+                  {
+                    "index": 3,
+                    "symbol": "A/C#"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lvm-worship:qa-worship-277759c2-c572-4cdf-88c3-bec3b1b8c506:3",
+      "kind": "SONG",
+      "song": {
+        "id": "original_lvm_qa_real",
+        "key": "D",
+        "title": "Original LVM QA real",
+        "sections": [
+          {
+            "kind": "verse",
+            "label": "Verse",
+            "lines": [
+              {
+                "text": "Cantamos en comunidad",
+                "chords": [
+                  {
+                    "index": 0,
+                    "symbol": "D/F#"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "title": "Culto Worship QA real",
+  "setlist": {
+    "id": "qa-set",
+    "name": "QA"
+  },
+  "startsAt": "2026-12-02T12:00:00Z",
+  "schemaVersion": "0.1"
+}

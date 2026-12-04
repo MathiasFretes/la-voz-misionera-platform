@@ -1,0 +1,3 @@
+Untagged: lvm-native-c4bb37618e8f46ed-api:latest
+Deleted: sha256:435bfcbcd34e2400c478507f4f1a0538038814dd18d328f1488c9c165895f9a8
+PASS: physical QA containers, networks, image tag and temporary source/secrets removed

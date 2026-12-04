@@ -1,0 +1,11 @@
+{
+  "runId": "0634c473-92a3-4934-bec2-04dd66f7269c",
+  "commit": "3a18b0b6f30109e56f0dacfbeebac79b9efaaca4",
+  "clientCommit": "02bd9e17796fa522a80a26c69defb4e9bd9db7fe",
+  "clientSourceSha256": "ba204dcda975d27d07eac7ad70bb65aa27510c21d2b5882fca5d510081463fe8",
+  "journalSourceSha256": "5739515e1178628c603b51a01d527d4dfb861b2c131ffb522318904735fc982c",
+  "passed": true,
+  "productionAccess": false,
+  "qaRoot": "/tmp/lvm-arrangement-client-qa-0634c473-92a3-4934-bec2-04dd66f7269c",
+  "temporarySourceRemoved": true
+}

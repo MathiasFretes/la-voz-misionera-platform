@@ -430,6 +430,15 @@ p {
   display: grid;
   gap: 1.15rem;
 }
+.arrangement-editor fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.arrangement-editor .ui-field label {
+  display: block;
+}
 .form-stack label {
   display: grid;
   gap: 0.45rem;

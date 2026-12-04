@@ -1,0 +1,10 @@
+{
+  "name": "Culto Android QA",
+  "itemKinds": [
+    "SONG",
+    "ANNOUNCEMENT",
+    "SERMON"
+  ],
+  "itemCount": 3,
+  "uniqueIds": true
+}

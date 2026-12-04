@@ -23,6 +23,7 @@ const checks = [],
   church = randomUUID(),
   annexA = randomUUID(),
   annexB = randomUUID()
+let nativeGate
 async function request(
   path,
   actor,
@@ -52,15 +53,17 @@ const ok = (result) => {
 const forbidden = (result) =>
   assert.equal(result.status, 403, JSON.stringify(result))
 async function signup(label) {
+  const email = `offline-${label}-${randomUUID()}@example.com`,
+    password = randomUUID()
   const r = await request('auth/signup', null, {
     method: 'POST',
     data: {
-      email: `offline-${label}-${randomUUID()}@example.com`,
-      password: randomUUID(),
+      email,
+      password,
     },
   })
   assert.equal(r.status, 201)
-  const actor = { id: r.body.user.id, cookie: r.cookie }
+  const actor = { id: r.body.user.id, cookie: r.cookie, email, password }
   users.push(actor.id)
   return actor
 }
@@ -287,6 +290,24 @@ try {
       'Worship client core against real API/PostgreSQL: interruption, resume, verified resources and valid Presenter Service 0.1 export',
     )
   }
+  if (existsSync(new URL('./native-package-client.mjs', import.meta.url))) {
+    const { startNativePackageGate } =
+      await import('./native-packages.integration.mjs')
+    nativeGate = await startNativePackageGate({
+      a,
+      b,
+      church,
+      annexA,
+      annexB,
+      serviceA,
+      serviceB,
+      manifest,
+      expected: record(serviceA).service,
+    })
+    checks.push(
+      'Native package client against real API/PostgreSQL: authenticated download, interruption, file restart, scope isolation and Service export',
+    )
+  }
   assert.equal((await request(path(annexA, serviceA), null)).status, 401)
   forbidden(await request(path(annexA, serviceA), a, { account: b.id }))
   forbidden(await request(path(annexA, serviceA), b))
@@ -373,6 +394,12 @@ try {
   checks.push(
     'Revision/CAS conflicts and stale resource hashes reject an outdated package',
   )
+  if (nativeGate) {
+    await nativeGate.checkRevision(newer)
+    checks.push(
+      'Native cache retains a verified old snapshot until explicit refresh, then commits the new real service revision',
+    )
+  }
   ok(
     await rpc('save_annex_membership', admin, {
       p_church_id: church,
@@ -390,6 +417,12 @@ try {
   checks.push(
     'Membership revocation immediately rejects fresh manifests, resources and existing exchange paths',
   )
+  if (nativeGate) {
+    await nativeGate.checkRevocation()
+    checks.push(
+      'Native client quarantines a revoked package across restart despite failed deletion, then clears it and its credential without touching another account',
+    )
+  }
   const connection = await pool.connect()
   try {
     await connection.query('BEGIN')
@@ -425,12 +458,14 @@ try {
         checks,
         productionAccess: false,
         nativeAuthEnabled: false,
+        nativeClientQaAuthEnabled: !!nativeGate,
       },
       null,
       2,
     ),
   )
 } finally {
+  await nativeGate?.cleanup()
   await pool.query('DELETE FROM private.churches WHERE id=$1', [church])
   await pool.query('DELETE FROM public.users WHERE id=ANY($1::uuid[])', [users])
   await pool.end()
