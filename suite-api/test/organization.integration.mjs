@@ -263,6 +263,44 @@ try {
   assert.equal(data.members[0].role, 'responsible')
   deny(await get(member))
   assert.equal(data.teams[0].revision, 2)
+  for (const rpcName of ['save_annex_membership', 'save_church_membership']) {
+    const target =
+      rpcName === 'save_annex_membership'
+        ? { ...scope, p_user_id: second.id }
+        : { p_church_id: church, p_user_id: second.id, p_role: 'member' }
+    ok(
+      await rpc(rpcName, global, {
+        ...target,
+        p_status: 'suspended',
+        p_expected_revision: 1,
+      }),
+    )
+    deny(
+      await rpc(
+        'mutate_organization',
+        admin,
+        operation(
+          'member.save',
+          randomUUID(),
+          {
+            team_id: ids.team,
+            user_id: second.id,
+            role: 'member',
+            status: 'active',
+          },
+          0,
+          2,
+        ),
+      ),
+    )
+    ok(
+      await rpc(rpcName, global, {
+        ...target,
+        p_status: 'active',
+        p_expected_revision: 2,
+      }),
+    )
+  }
   deny(
     await rpc(
       'mutate_organization',
