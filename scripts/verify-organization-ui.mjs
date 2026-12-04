@@ -134,6 +134,19 @@ try {
     await delay(250)
   }
   assert.ok(ready, 'Local QA preview must be ready')
+  const previewHtml = await (
+    await globalThis.fetch(origin + '/service/')
+  ).text()
+  const entry = /<script[^>]+src="([^"]+)"/.exec(previewHtml)?.[1]
+  assert.ok(
+    entry?.startsWith('/service/assets/'),
+    'QA assets must match the deployed basepath',
+  )
+  const entryResponse = await globalThis.fetch(origin + entry)
+  assert.ok(
+    /javascript/.test(entryResponse.headers.get('content-type') || ''),
+    'Preview must serve JavaScript rather than the SPA fallback',
+  )
   await page.goto(origin + '/service/organization')
   await chooseScope()
   await page.getByLabel('Nombre del ministerio').fill('Ministerio UI QA')
@@ -341,6 +354,24 @@ try {
     'PASS M10 browser against real disposable API: full administration, real409 recovery, exact UUID reload/retry, archive/history, 1440/390px',
   )
 } catch (error) {
+  await writeFile(
+    output + '/failure-details.json',
+    JSON.stringify(
+      {
+        message: error.message,
+        errors,
+        url: lastPage?.url(),
+        body: lastPage
+          ? await lastPage
+              .locator('body')
+              .innerText()
+              .catch(() => '')
+          : '',
+      },
+      null,
+      2,
+    ),
+  )
   if (lastPage)
     await lastPage
       .screenshot({ path: output + '/failure.png', fullPage: true })
