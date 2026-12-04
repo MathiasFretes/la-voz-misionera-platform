@@ -40,7 +40,9 @@ async function qaFetch(path, init) {
     child.stdin.end(JSON.stringify({ path, init }))
   })
   const response = JSON.parse(result)
-  return new globalThis.Response(response.body, { status: response.status })
+  return new globalThis.Response(response.body || null, {
+    status: response.status,
+  })
 }
 const origin = 'http://127.0.0.1:5196',
   output = 'test-results/m10'

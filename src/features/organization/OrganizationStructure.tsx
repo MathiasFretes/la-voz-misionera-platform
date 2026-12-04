@@ -17,6 +17,7 @@ const actionLabels: Record<string, string> = {
   'team.save': 'Equipo',
   'member.save': 'Asignación',
   'team.members': 'Composición de equipo',
+  'account.removed': 'Baja de cuenta y archivo de asignación',
 }
 const text = (error: unknown) =>
   error instanceof Error ? error.message : 'No se pudo completar la operación.'
@@ -633,7 +634,7 @@ function OrganizationEditor({
                           ·{' '}
                           {member.status === 'active' ? 'Activo' : 'Archivado'}{' '}
                           <Button
-                            disabled={locked}
+                            disabled={locked || !member.user_id}
                             onClick={() => edit('member', member)}
                           >
                             Editar asignación de {member.display_name}

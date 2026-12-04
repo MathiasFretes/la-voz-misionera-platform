@@ -17,24 +17,25 @@ CREATE TABLE private.organization_teams (
  FOREIGN KEY(church_id,annex_id,ministry_id) REFERENCES private.organization_ministries(church_id,annex_id,id)
 );
 CREATE TABLE private.organization_team_members (
- id uuid PRIMARY KEY, church_id uuid NOT NULL, annex_id uuid NOT NULL, team_id uuid NOT NULL, user_id uuid NOT NULL,
+ id uuid PRIMARY KEY, church_id uuid NOT NULL, annex_id uuid NOT NULL, team_id uuid NOT NULL, user_id uuid,
  role text NOT NULL CHECK(role IN ('member','responsible')),
  status text NOT NULL CHECK(status IN ('active','archived')),
  revision integer NOT NULL DEFAULT 1 CHECK(revision>0),
  UNIQUE(church_id,annex_id,team_id,user_id),
  FOREIGN KEY(church_id,annex_id,team_id) REFERENCES private.organization_teams(church_id,annex_id,id),
- FOREIGN KEY(church_id,annex_id,user_id) REFERENCES private.annex_memberships(church_id,annex_id,user_id)
+ FOREIGN KEY(church_id,annex_id,user_id) REFERENCES private.annex_memberships(church_id,annex_id,user_id) ON DELETE SET NULL (user_id),
+ CHECK(user_id IS NOT NULL OR status='archived')
 );
 CREATE UNIQUE INDEX one_organization_responsible ON private.organization_team_members(team_id) WHERE role='responsible' AND status='active';
 CREATE TABLE private.organization_history (
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, church_id uuid NOT NULL REFERENCES private.churches,
- annex_id uuid NOT NULL REFERENCES private.annexes, actor_id uuid NOT NULL REFERENCES public.users,
+ annex_id uuid NOT NULL REFERENCES private.annexes, actor_id uuid NOT NULL,
  entity_kind text NOT NULL, entity_id uuid NOT NULL, operation_id uuid NOT NULL,
  before_data jsonb, after_data jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE TABLE private.organization_operations (
  church_id uuid NOT NULL REFERENCES private.churches, operation_id uuid NOT NULL,
- actor_id uuid NOT NULL REFERENCES public.users, request jsonb NOT NULL, response jsonb NOT NULL,
+ actor_id uuid NOT NULL, request jsonb NOT NULL, response jsonb NOT NULL,
  PRIMARY KEY(church_id,operation_id)
 );
 REVOKE ALL ON private.organization_ministries,private.organization_teams,private.organization_team_members,private.organization_history,private.organization_operations FROM PUBLIC,lvm_anon,lvm_user,lvm_api;
@@ -65,7 +66,7 @@ BEGIN
  IF NOT private.organization_allowed(p_church_id,p_annex_id) THEN RAISE insufficient_privilege; END IF;
  RETURN jsonb_build_object('ministries',coalesce((SELECT jsonb_agg(to_jsonb(m) ORDER BY m.name,m.id) FROM private.organization_ministries m WHERE m.church_id=p_church_id AND m.annex_id=p_annex_id),'[]'),
  'teams',coalesce((SELECT jsonb_agg(to_jsonb(t) ORDER BY t.name,t.id) FROM private.organization_teams t WHERE t.church_id=p_church_id AND t.annex_id=p_annex_id),'[]'),
- 'members',coalesce((SELECT jsonb_agg(to_jsonb(m)||jsonb_build_object('display_name',u.display_name) ORDER BY u.display_name,m.id) FROM private.organization_team_members m JOIN public.users u ON u.id=m.user_id WHERE m.church_id=p_church_id AND m.annex_id=p_annex_id),'[]'),
+ 'members',coalesce((SELECT jsonb_agg(to_jsonb(m)||jsonb_build_object('display_name',coalesce(u.display_name,'Cuenta eliminada')) ORDER BY u.display_name,m.id) FROM private.organization_team_members m LEFT JOIN public.users u ON u.id=m.user_id WHERE m.church_id=p_church_id AND m.annex_id=p_annex_id),'[]'),
  'eligibleMembers',coalesce((SELECT jsonb_agg(jsonb_build_object('user_id',u.id,'display_name',u.display_name) ORDER BY u.display_name,u.id)
  FROM private.church_memberships cm JOIN private.annex_memberships am ON am.church_id=cm.church_id AND am.user_id=cm.user_id JOIN public.users u ON u.id=cm.user_id
  WHERE cm.church_id=p_church_id AND cm.status='active' AND am.annex_id=p_annex_id AND am.status='active'),'[]'),
@@ -106,11 +107,12 @@ BEGIN
  ELSE IF p_action='member.save' THEN
  IF p_payload-ARRAY['team_id','user_id','role','status']<>'{}'::jsonb OR p_payload->>'role' IS NULL OR p_payload->>'role' NOT IN ('member','responsible') OR p_payload->>'status' IS NULL OR p_payload->>'status' NOT IN ('active','archived') THEN RAISE EXCEPTION 'Asignación inválida' USING ERRCODE='22023'; END IF;
  target_team:=(p_payload->>'team_id')::uuid; target_user:=(p_payload->>'user_id')::uuid;
+ IF target_user IS NULL THEN RAISE EXCEPTION 'Se requiere un miembro existente' USING ERRCODE='22023'; END IF;
  SELECT * INTO team FROM private.organization_teams WHERE id=target_team AND church_id=p_church_id AND annex_id=p_annex_id AND status='active';
  IF NOT FOUND OR NOT EXISTS(SELECT FROM private.organization_ministries WHERE id=team.ministry_id AND status='active') THEN RAISE insufficient_privilege; END IF;
  IF p_team_revision IS NULL OR p_team_revision<>team.revision THEN RAISE EXCEPTION 'El equipo cambió. Recargá antes de asignar.' USING ERRCODE='PT409'; END IF;
  SELECT * INTO existing FROM private.organization_team_members WHERE id=p_entity_id;
- IF FOUND AND (existing.team_id<>target_team OR existing.user_id<>target_user) THEN RAISE insufficient_privilege; END IF;
+ IF FOUND AND (existing.team_id IS DISTINCT FROM target_team OR existing.user_id IS DISTINCT FROM target_user) THEN RAISE insufficient_privilege; END IF;
  old_data:=CASE WHEN existing.id IS NOT NULL THEN to_jsonb(existing) ELSE NULL END;
  IF p_payload->>'status'='active' AND NOT EXISTS(SELECT FROM private.church_memberships cm JOIN private.annex_memberships am ON am.church_id=cm.church_id AND am.user_id=cm.user_id
  WHERE cm.church_id=p_church_id AND cm.user_id=target_user AND cm.status='active' AND am.annex_id=p_annex_id AND am.status='active') THEN RAISE insufficient_privilege; END IF;
@@ -145,8 +147,22 @@ END $$;
 
 CREATE FUNCTION private.organization_immutable() RETURNS trigger LANGUAGE plpgsql SET search_path='' AS $$
 BEGIN RAISE EXCEPTION 'El historial organizacional es inmutable' USING ERRCODE='55000'; END $$;
+-- Existing account deletion must archive assignments, not delete audit history
+-- or retain a live responsible assignment that can no longer be administered.
+CREATE FUNCTION private.organization_account_removed() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+BEGIN
+ PERFORM 1 FROM private.churches WHERE id=OLD.church_id FOR UPDATE;
+ NEW.status:='archived'; NEW.revision:=OLD.revision+1;
+ UPDATE private.organization_teams SET revision=revision+1 WHERE id=OLD.team_id;
+ INSERT INTO private.organization_history(church_id,annex_id,actor_id,entity_kind,entity_id,operation_id,before_data,after_data)
+ VALUES(OLD.church_id,OLD.annex_id,coalesce(public.current_uid(),OLD.user_id),'account.removed',OLD.id,gen_random_uuid(),to_jsonb(OLD),to_jsonb(NEW));
+ RETURN NEW;
+END $$;
+CREATE TRIGGER organization_account_removed BEFORE UPDATE OF user_id ON private.organization_team_members FOR EACH ROW WHEN(OLD.user_id IS NOT NULL AND NEW.user_id IS NULL) EXECUTE FUNCTION private.organization_account_removed();
 CREATE TRIGGER organization_history_immutable BEFORE UPDATE OR DELETE ON private.organization_history FOR EACH ROW EXECUTE FUNCTION private.organization_immutable();
 REVOKE ALL ON FUNCTION private.organization_immutable() FROM PUBLIC,lvm_user,lvm_anon,lvm_api;
+REVOKE ALL ON FUNCTION private.organization_account_removed() FROM PUBLIC,lvm_user,lvm_anon,lvm_api;
 REVOKE ALL ON FUNCTION public.list_organization_scopes(),public.get_organization(uuid,uuid),public.mutate_organization(uuid,uuid,uuid,text,uuid,integer,jsonb,integer) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.list_organization_scopes(),public.get_organization(uuid,uuid),public.mutate_organization(uuid,uuid,uuid,text,uuid,integer,jsonb,integer) TO lvm_user;
 INSERT INTO private.migrations(version) VALUES('015_organization');

@@ -37,9 +37,10 @@ async function request(path, actor, data, account = actor?.id) {
     },
     body: JSON.stringify(data),
   })
+  const responseText = await r.text()
   return {
     status: r.status,
-    body: await r.json(),
+    body: responseText ? JSON.parse(responseText) : null,
     cookie: r.headers.get('set-cookie')?.split(';')[0],
   }
 }
@@ -513,6 +514,100 @@ try {
   assert.equal(data.members[0].status, 'archived')
   assert.ok(data.history.length >= 7)
   checks.push('explicit_archive_preserves_assignments_and_audit')
+  const departing = await signup('Baja QA')
+  ok(
+    await rpc('save_church_membership', global, {
+      p_church_id: church,
+      p_user_id: departing.id,
+      p_role: 'member',
+      p_status: 'active',
+      p_expected_revision: 0,
+    }),
+  )
+  ok(
+    await rpc('save_annex_membership', global, {
+      ...scope,
+      p_user_id: departing.id,
+      p_status: 'active',
+      p_expected_revision: 0,
+    }),
+  )
+  const lifecycleMinistry = randomUUID(),
+    lifecycleTeam = randomUUID(),
+    lifecycleMember = randomUUID()
+  ok(
+    await rpc(
+      'mutate_organization',
+      admin,
+      operation('ministry.save', lifecycleMinistry, {
+        name: 'Bajas QA',
+        status: 'active',
+      }),
+    ),
+  )
+  ok(
+    await rpc(
+      'mutate_organization',
+      admin,
+      operation('team.save', lifecycleTeam, {
+        name: 'Equipo bajas QA',
+        status: 'active',
+        ministry_id: lifecycleMinistry,
+      }),
+    ),
+  )
+  ok(
+    await rpc(
+      'mutate_organization',
+      admin,
+      operation(
+        'member.save',
+        lifecycleMember,
+        {
+          team_id: lifecycleTeam,
+          user_id: departing.id,
+          role: 'responsible',
+          status: 'active',
+        },
+        0,
+        1,
+      ),
+    ),
+  )
+  const deleted = await rpc('admin_delete_user', global, {
+    target_user_id: departing.id,
+  })
+  assert.ok([200, 204].includes(deleted.status), JSON.stringify(deleted.body))
+  const retired = ok(await get(admin)).members.find(
+    (row) => row.id === lifecycleMember,
+  )
+  assert.equal(retired.user_id, null)
+  assert.equal(retired.status, 'archived')
+  assert.equal(retired.display_name, 'Cuenta eliminada')
+  assert.ok(
+    ok(await get(admin)).history.some(
+      (row) => row.entity_kind === 'account.removed',
+    ),
+  )
+  ok(
+    await rpc(
+      'mutate_organization',
+      admin,
+      operation(
+        'team.save',
+        lifecycleTeam,
+        {
+          name: 'Equipo bajas QA',
+          status: 'archived',
+          ministry_id: lifecycleMinistry,
+        },
+        3,
+      ),
+    ),
+  )
+  checks.push(
+    'existing_account_deletion_archives_assignments_without_losing_history',
+  )
   await writeFile(
     '/qa-output/m10-browser.json',
     JSON.stringify({

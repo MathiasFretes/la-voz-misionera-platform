@@ -7,7 +7,7 @@ END $$;
 DROP FUNCTION public.mutate_organization(uuid,uuid,uuid,text,uuid,integer,jsonb,integer),public.get_organization(uuid,uuid),public.list_organization_scopes();
 DROP FUNCTION private.organization_allowed(uuid,uuid);
 DROP TABLE private.organization_operations,private.organization_history,private.organization_team_members,private.organization_teams,private.organization_ministries;
-DROP FUNCTION private.organization_immutable();
+DROP FUNCTION private.organization_immutable(),private.organization_account_removed();
 DELETE FROM private.migrations WHERE version='015_organization';
 NOTIFY pgrst,'reload schema';
 COMMIT;
