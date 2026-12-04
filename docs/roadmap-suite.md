@@ -1,8 +1,16 @@
 # Roadmap de La Voz Misionera
 
-**Actualizado:** 2026-12-02 · **Alcance:** LVM Service, LVM Worship, LVM Presenter, LVM Web Pública y LVM Mobile.
+**Actualizado:** 2026-12-04 · **Alcance:** LVM Service, LVM Worship, LVM Presenter, LVM Web Pública y LVM Mobile.
 
-## Corte vigente del 2 de diciembre de 2026
+## Continuación vigente — Directiva 03, 4 de diciembre de 2026
+
+Punto de referencia aprobado: 144 requisitos, 11 Aceptados, 41 Integrados, 22 Verificados, 34 Implementados, 36 Pendientes; madurez ordinal 42,5 %. El [corte de Directiva 02](reviews/w2-directive02-2026-12-02.md) conserva las dos transiciones verificadas. Q01 permanece pausado por el propietario: no se solicita dispositivo ni build Android y no se concatena evidencia histórica para aceptar el recorrido nuevo.
+
+La [revisión independiente de código y seguridad](reviews/directive03-independent-review-2026-12-04.md) encontró tres defectos concretos en los candidatos congelados. Se corrigen en ramas separadas de contratos; los HEAD finales, CI, compatibilidad y disposición de hallazgos figuran en el [informe de Directiva 03](reviews/directive03-2026-12-04.md). La [primera vertical propuesta de M10](m10-organization-first-vertical.md) reutiliza cuentas, membresías y anexos: es preparación, no un módulo ya implementado.
+
+El último registro productivo sigue siendo el de la auditoría del 2/12: Service/API `406fa3f1`, Worship `3dc0845a`, Web Pública `3d4c9b19`, migraciones 012/013 y autenticación nativa desactivada. Esta continuación no consulta ni modifica el VPS; esas versiones se etiquetan como último registro, no como una inspección operativa nueva. Migración 014, fusiones y despliegues requieren autorización independiente.
+
+## Línea base histórica del 2 de diciembre de 2026
 
 La [auditoría maestra verificable](audit-2026-12-02/README.md) es el índice de estado actual. Sustituye los estados operativos anteriores que siguen como historia fechada: Service/API 406fa3f1 y Worship 3dc0845a están publicados con 012/013; Web Pública 3d4c9b19. La migración 014 es candidata de QA y la autenticación nativa permanece desactivada. Service #24/#25/#26 y Worship #6 siguen en borrador; #25 tiene conflictos y #6 tiene un check fallido. Los lectores y el editor nativos tienen evidencias físicas distintas, con revisión independiente pendiente; no cerrar fase 1/M9/W2 por concatenarlas.
 

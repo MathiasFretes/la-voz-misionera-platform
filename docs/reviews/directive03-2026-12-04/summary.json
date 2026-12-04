@@ -1,0 +1,30 @@
+{
+  "cutoff": "2026-12-04",
+  "directive": "03",
+  "baselineCommit": "9848c1a",
+  "baselineMaturityIndex": 42.5,
+  "total": 144,
+  "counts": {
+    "Aceptado": 11,
+    "Integrado": 41,
+    "Verificado": 22,
+    "Implementado": 34,
+    "Pendiente": 36
+  },
+  "accepted": 11,
+  "maturityIndex": 42.5,
+  "ticketTransitions": [],
+  "ticketsSource": "docs/reviews/w2-directive02-2026-12-02/tickets.json",
+  "ticketsSha256": "87aac119c5ba35fb38a169595ddc950413efd8ffec8e76cc31890329f2241cc3",
+  "openP0": 0,
+  "openP1": 8,
+  "openP2": 5,
+  "openPRs": 4,
+  "closedExistingQuality": ["Q03", "Q04"],
+  "newCorrectedFindings": ["Q16", "Q17", "Q18"],
+  "physicalGate": "paused_by_owner",
+  "independentCodeReviewCompleted": true,
+  "independentPhysicalEvidenceReviewCompleted": false,
+  "m10": "preparation_only",
+  "productionChanged": false
+}
