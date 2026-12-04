@@ -12,6 +12,15 @@ export const tokenHash = (token) =>
   createHash('sha256').update(token).digest('hex')
 export const newToken = () => randomBytes(32).toString('base64url')
 
+/** A captured client scope must not execute under a later account's session. */
+export function assertAccountBinding(account, user) {
+  if (account === undefined) return
+  if (!user)
+    throw Object.assign(new Error('Not authenticated'), { status: 401 })
+  if (account !== user.id)
+    throw Object.assign(new Error('La cuenta activa cambió'), { status: 403 })
+}
+
 export async function passwordHash(password) {
   const salt = randomBytes(16).toString('hex')
   const hash = await scrypt(password, salt, 64, {

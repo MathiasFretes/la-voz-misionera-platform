@@ -23,13 +23,20 @@ const c = randomUUID(),
   b = randomUUID(),
   arrangement = randomUUID(),
   service = `arrangement-${randomUUID()}`
-async function request(path, actor, data, method = 'POST') {
+async function request(
+  path,
+  actor,
+  data,
+  method = 'POST',
+  account = actor?.id,
+) {
   const response = await fetch(`${base}/api/${path}`, {
     method,
     headers: {
       Origin: process.env.LVM_ORIGIN,
       'Content-Type': 'application/json',
-      ...(actor ? { Cookie: actor.cookie, 'X-LVM-Account': actor.id } : {}),
+      ...(actor ? { Cookie: actor.cookie } : {}),
+      ...(account ? { 'X-LVM-Account': account } : {}),
       'X-LVM-Operation': randomUUID(),
     },
     ...(data === undefined ? {} : { body: JSON.stringify(data) }),
@@ -221,6 +228,53 @@ try {
     p_service_revision: 1,
     p_operation_id: randomUUID(),
   }
+  // Both actors may access annex A: denial must come from account binding,
+  // rather than relying on insufficient permissions of the replacement session.
+  for (const [name, data] of [
+    ['list_song_arrangements', { p_church_id: c, p_annex_id: a }],
+    ['save_worship_arrangements', submit],
+  ]) {
+    assert.equal(
+      (await request(`data/rpc/${name}`, admin, data, 'POST', musician.id))
+        .status,
+      403,
+    )
+  }
+  assert.equal(
+    (
+      await pool.query(
+        'SELECT count(*)::int AS n FROM private.worship_plans WHERE church_id=$1 AND service_id=$2',
+        [c, service],
+      )
+    ).rows[0].n,
+    0,
+    'A stale account command must not create a proposal under another account',
+  )
+  assert.equal(
+    (
+      await request(
+        'data/rpc/list_song_arrangements',
+        null,
+        { p_church_id: c, p_annex_id: a },
+        'POST',
+        musician.id,
+      )
+    ).status,
+    401,
+  )
+  assert.equal(
+    (
+      await request(
+        'data/rpc/list_song_arrangements',
+        musician,
+        { p_church_id: c, p_annex_id: a },
+        'POST',
+        null,
+      )
+    ).status,
+    200,
+    'Legacy web clients without an account header remain supported',
+  )
   const proposal = ok(await rpc('save_worship_arrangements', musician, submit))
   parseWorshipPlan(proposal.plan)
   assert.equal(
@@ -277,6 +331,11 @@ try {
     2,
   )
   const clientModule = new URL('./arrangement-client.mjs', import.meta.url)
+  if (process.env.LVM_REQUIRE_WORSHIP_CLIENT === '1')
+    assert.ok(
+      existsSync(clientModule),
+      'Pinned Worship client bundle is required',
+    )
   if (existsSync(clientModule)) {
     const client = await import(clientModule.href)
     let active = true
@@ -497,6 +556,7 @@ try {
     )
     await journal.edit((draft) => ({
       ...draft,
+      context: { ...draft.context, name: 'Previous musician name' },
       entries: [
         {
           ...client.arrangementVersionEntry(third, scope, randomUUID()),
@@ -528,14 +588,85 @@ try {
       journalQueued.pending.input.plan,
     )
     assert.deepEqual(
-      client.buildConnectedWorshipPlan(journalSaved.draft),
+      {
+        ...client.buildConnectedWorshipPlan(journalSaved.draft),
+        name: journalSaved.exchange.context.name,
+      },
       journalQueued.pending.input.plan,
+    )
+    assert.equal(journalSaved.draft.context.name, 'Previous musician name')
+
+    await reopened.edit((draft) => ({
+      ...draft,
+      entries: draft.entries.map((entry, i) =>
+        i === 0 ? { ...entry, toKey: 'G' } : entry,
+      ),
+    }))
+    const conflictQueued = await reopened.queue()
+    const competingCommand = client.arrangementSelectionCommand({
+      scope,
+      serviceId: service,
+      operationId: randomUUID(),
+      revision: conflictQueued.pending.input.revision,
+      serviceRevision: conflictQueued.pending.input.serviceRevision,
+      selections: conflictQueued.pending.selections,
+    })
+    ok(
+      await rpc(
+        'save_worship_arrangements',
+        musician,
+        JSON.parse(competingCommand.init.body),
+      ),
+    )
+    await assert.rejects(reopened.flush(), (error) => error.status === 409)
+    const conflict = await reopened.read()
+    assert.equal(conflict.conflict.status, 409)
+    assert.deepEqual(conflict.pending, conflictQueued.pending)
+    assert.deepEqual(conflict.draft, conflictQueued.draft)
+    await reopened.cancelPending()
+    await reopened.refresh()
+    const resolved = await reopened.queue()
+    assert.notEqual(resolved.pending.id, conflict.pending.id)
+    const resolvedSaved = await reopened.flush()
+    assert.equal(resolvedSaved.pending, null)
+
+    for (const [text, expected] of [
+      ['x'.repeat(5000), 200],
+      ['x'.repeat(5001), 400],
+      ['😀'.repeat(5000), 200],
+      ['x'.repeat(5000) + ' ', 200],
+      ['x'.repeat(5000) + '\t', 400],
+    ]) {
+      const boundary = structuredClone(doc)
+      boundary.song.sections[0].lines[0] = { text, chords: [] }
+      let clientAccepted = true
+      try {
+        client.parseArrangementSong(boundary.song)
+      } catch {
+        clientAccepted = false
+      }
+      assert.equal(clientAccepted, expected === 200)
+      assert.equal(
+        (
+          await rpc('save_song_arrangement', admin, {
+            ...create,
+            p_arrangement_id: randomUUID(),
+            p_expected_revision: 0,
+            p_operation_id: randomUUID(),
+            p_document: boundary,
+          })
+        ).status,
+        expected,
+      )
+    }
+    console.log(
+      'PASS pinned client/API boundaries: Service-owned name, local draft preservation, real409 with explicit resolution, Unicode/PostgreSQL line limits',
     )
     const journalProvenance = ok(
       await rpc('get_worship_arrangement_occurrences', musician, {
         p_church_id: c,
         p_service_id: service,
-        p_plan_revision: journalSaved.exchange.revision,
+        p_plan_revision: resolvedSaved.exchange.revision,
       }),
     )
     assert.deepEqual(

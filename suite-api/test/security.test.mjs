@@ -4,7 +4,20 @@ import {
   passwordHash,
   passwordMatches,
   signDatabaseToken,
+  assertAccountBinding,
 } from '../security.mjs'
+
+test('data requests bind an explicit account to the current session, preserving headerless clients', () => {
+  assert.doesNotThrow(() => assertAccountBinding(undefined, null))
+  assert.doesNotThrow(() => assertAccountBinding(undefined, { id: 'B' }))
+  assert.doesNotThrow(() => assertAccountBinding('B', { id: 'B' }))
+  assert.throws(() => assertAccountBinding('A', { id: 'B' }), { status: 403 })
+  assert.throws(() => assertAccountBinding('A', null), { status: 401 })
+  assert.throws(() => assertAccountBinding(['B', 'A'], { id: 'B' }), {
+    status: 403,
+  })
+  assert.throws(() => assertAccountBinding('', { id: 'B' }), { status: 403 })
+})
 
 test('passwords use salted scrypt hashes and reject incorrect passwords', async () => {
   const first = await passwordHash('correct horse battery staple')
