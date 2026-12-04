@@ -70,6 +70,9 @@ const functions = new Set([
   'save_song_arrangement',
   'save_worship_arrangements',
   'get_worship_arrangement_occurrences',
+  'list_organization_scopes',
+  'get_organization',
+  'mutate_organization',
 ])
 
 function reply(res, status, body, headers = {}) {
@@ -479,6 +482,9 @@ const server = createServer(async (req, res) => {
           'rpc/save_annex',
           'rpc/save_annex_membership',
           'rpc/save_service_offline_settings',
+          'rpc/list_organization_scopes',
+          'rpc/get_organization',
+          'rpc/mutate_organization',
         ].includes(path) &&
         req.method !== 'POST'
       )

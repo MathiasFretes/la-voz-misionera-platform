@@ -2,10 +2,41 @@ name: Platform
 
 on:
   push:
-    branches: [main, develop, 'claude/w2-integration-review-*']
+    branches:
+      [
+        main,
+        develop,
+        'claude/w2-integration-review-*',
+        'claude/m10-organization-*',
+      ]
   pull_request:
 
 jobs:
+  organization:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          VITE_SERVICE_AUTH: '1'
+          VITE_SERVICE_PLANNING: church
+      - run: npx playwright install --with-deps chromium
+      - name: M10 real API, browser and restoration (disposable PostgreSQL)
+        run: |
+          mkdir -p test-results/m10
+          set -o pipefail
+          sh suite-api/test/run-organization-isolated.sh 2>&1 | tee test-results/m10/integration.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: organization-qa
+          path: test-results/m10/
+
   paired-worship-contract:
     runs-on: ubuntu-latest
     steps:
