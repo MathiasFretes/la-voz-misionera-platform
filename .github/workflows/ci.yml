@@ -25,6 +25,8 @@ jobs:
         env:
           VITE_SERVICE_AUTH: '1'
           VITE_SERVICE_PLANNING: church
+          VITE_SERVICE_BASEPATH: /service
+          LVM_SERVICE_ASSET_BASE: /service/
       - run: npx playwright install --with-deps chromium
       - name: M10 real API, browser and restoration (disposable PostgreSQL)
         run: |
