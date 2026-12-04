@@ -1,0 +1,77 @@
+{
+  "recordedAt": "2026-12-02",
+  "physicalGate": {
+    "status": "paused_by_owner",
+    "newApkBuilt": false,
+    "newQaCreated": false,
+    "accepted": false
+  },
+  "candidates": [
+    {
+      "repo": "la-voz-misionera-platform",
+      "sha": "10013673a57317c5096a0419d2f3d976893a2438",
+      "checks": [
+        {
+          "name": "church-planning",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/MathiasFretes/la-voz-misionera-platform/actions/runs/46958248991/job/143738596268"
+        },
+        {
+          "name": "private-container",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/MathiasFretes/la-voz-misionera-platform/actions/runs/46958248991/job/143738596029"
+        },
+        {
+          "name": "platform",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/MathiasFretes/la-voz-misionera-platform/actions/runs/46958248991/job/143738595322"
+        }
+      ]
+    },
+    {
+      "repo": "lvm-worship",
+      "sha": "0a551d938c589e6eb390bbf9a1ca9025bb54a8a3",
+      "checks": [
+        {
+          "name": "token-drift",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/MathiasFretes/lvm-worship/actions/runs/46958231230/job/143738530396"
+        },
+        {
+          "name": "mobile",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/MathiasFretes/lvm-worship/actions/runs/46958231230/job/143738530283"
+        },
+        {
+          "name": "checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/MathiasFretes/lvm-worship/actions/runs/46958231230/job/143738529730"
+        },
+        {
+          "name": "service",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/MathiasFretes/lvm-worship/actions/runs/46958231100/job/143738528734"
+        }
+      ]
+    }
+  ],
+  "local": {
+    "mobileTests": 1089,
+    "mobileFiles": 100,
+    "nativeProtectionTests": 25,
+    "typecheck": "passed",
+    "localeParity": "passed",
+    "releaseAncestry": "passed",
+    "tokenDrift": "passed",
+    "serviceFormat": "passed"
+  },
+  "productionTouched": false,
+  "mergedPullRequests": 0
+}

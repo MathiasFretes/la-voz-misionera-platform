@@ -1,0 +1,36 @@
+{
+  "cutoff": "2026-12-04",
+  "directive": "02",
+  "baselineCommit": "37d8be860ae05a6ac5863a00ef668cd0d8f1e218",
+  "total": 144,
+  "counts": {
+    "Pendiente": 36,
+    "Implementado": 34,
+    "Verificado": 22,
+    "Integrado": 41,
+    "Aceptado": 11
+  },
+  "accepted": 11,
+  "maturityIndex": 42.5,
+  "openP0": 0,
+  "openP1": 10,
+  "openPRs": 4,
+  "ticketTransitions": [
+    {
+      "id": "F0-04",
+      "from": "Implementado",
+      "to": "Verificado",
+      "accepted": false
+    },
+    {
+      "id": "F0-06",
+      "from": "Implementado",
+      "to": "Verificado",
+      "accepted": false
+    }
+  ],
+  "physicalGate": "paused_by_owner",
+  "independentReviewCompleted": false,
+  "productionChanged": false,
+  "baselineDate": "2026-12-02"
+}
